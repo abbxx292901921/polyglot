@@ -21,6 +21,90 @@ import { reasoningDescriptor } from "./model-catalog.js";
 
 // ---------- Built-in catalog (fallback; surveyed from docs.api.nvidia.com) ----------
 const CATALOG = [
+  // Google Gemini via the OpenAI-compatible endpoint. Gemini 3/4 always
+  // think and count thought tokens toward max_tokens; the API takes one
+  // leading system instruction and alternating turns, so strict_roles
+  // normalizes the payload. Levels follow the published per-model table.
+  {
+    match: /gemini-helium/i,
+    effort: { values: ["minimal", "low", "medium", "high", "xhigh"], default: "high" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort minimal|low|medium|high|xhigh (default high). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-4-(carbon|argon)/i,
+    effort: { values: ["low", "medium", "high"], default: "medium" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort low|medium|high (default medium). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-4-(neon|hydrogen)/i,
+    effort: { values: ["low", "medium", "high", "xhigh"], default: "high" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort low|medium|high|xhigh (default high). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-3\.8-flash/i,
+    effort: { values: ["low", "medium", "high"], default: "medium" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort low|medium|high (default medium). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-3\.5-flash-lite|gemini-3\.1-flash-lite/i,
+    effort: { values: ["minimal", "low", "medium", "high"], default: "minimal" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort minimal|low|medium|high (default minimal). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-3\.1-pro/i,
+    effort: { values: ["low", "medium", "high"], default: "high" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort low|medium|high (default high). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-3-pro/i,
+    effort: { values: ["low", "high"], default: "high" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort low|high (default high). Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-3/i,
+    effort: { values: ["minimal", "low", "medium", "high"], default: "medium" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort minimal|low|medium|high. Always thinks; max_tokens INCLUDES thinking — keep it 4096+."
+  },
+  {
+    match: /gemini-2\.5/i,
+    effort: { values: ["none", "low", "medium", "high"], default: "none" },
+    thinks_by_default: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "reasoning_effort none|low|medium|high (none = thinking off). The model thinks by default when no effort key is sent; max_tokens INCLUDES thinking."
+  },
+  {
+    match: /gemini/i,
+    effort: { values: ["low", "medium", "high"], default: "medium" },
+    always_thinks: true,
+    reasoning_in_max_tokens: true,
+    strict_roles: true,
+    hint: "Gemini OpenAI-compatible model. Always thinks; max_tokens INCLUDES thinking — keep it 4096+. Messages are normalized to one leading system + alternating roles."
+  },
   {
     match: /nemotron-3-super/i,
     effort: { values: ["none", "low", "high"], default: "high" },
@@ -299,7 +383,10 @@ function mergeDescriptor(cached, model, meta) {
   const provider = metaDescriptor(meta, model);
   const cat = catalogLookup(model);
   const fetched = validDescriptor(cached, model);
-  const base = provider || cat;
+  // Provider metadata describes reasoning knobs; catalog wire flags (strict
+  // roles, system shape, thinking counted in max_tokens) still apply. The
+  // provider's own effort list wins over the catalog's guess.
+  const base = cat ? { ...cat, ...(provider || {}) } : provider;
   if (!base) return fetched;
   if (!fetched) return base;
   return {
@@ -347,7 +434,18 @@ export function agenticWanted(r) {
 export function applyThinking(body, r) {
   const notes = [];
   const d = r?.descriptor;
-  if (!r || r.mode === "off") return notes;
+  if (!r) return notes;
+
+  // Always-thinking checkpoints where max_tokens COVERS reasoning: a small
+  // budget means the reply dies mid-thought with null content. This applies
+  // even in "off" mode when the model thinks by default (Gemini 3/4,
+  // step-5), because "off" only means no reasoning key is sent.
+  const budgetShared = !!d?.reasoning_in_max_tokens && (r.mode !== "off" || !!d?.always_thinks || !!d?.thinks_by_default);
+  if (budgetShared && Number(body.max_tokens) < 4096) {
+    notes.push(`E_BUDGET_BUMP: max_tokens ${body.max_tokens} raised to 16384 — ${d.model} counts reasoning toward max_tokens.`);
+    body.max_tokens = 16384;
+  }
+  if (r.mode === "off") return notes;
   // Schema decides when we know the model: sending a knob a model does not
   // offer is a guaranteed 400 on strict gateways. Unknown model (no schema,
   // no catalog entry): send as before, but say it was not verified.
@@ -412,13 +510,6 @@ export function applyThinking(body, r) {
   } else if (r.mode === "custom") {
     const obj = parseKwargsJson(r.kwargs, notes);
     if (obj) Object.assign(body, obj);
-  }
-
-  // Always-thinking checkpoints where max_tokens COVERS reasoning: a small
-  // budget means the reply dies mid-thought with null content.
-  if (d?.reasoning_in_max_tokens && Number(body.max_tokens) < 4096) {
-    notes.push(`E_BUDGET_BUMP: max_tokens ${body.max_tokens} raised to 16384 — ${d.model} counts reasoning toward max_tokens.`);
-    body.max_tokens = 16384;
   }
   return notes;
 }

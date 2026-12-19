@@ -1,4 +1,5 @@
-import { APP_VERSION, DEFAULT_CONNECTION, DEFAULT_PROVIDER, DEFAULT_SAMPLERS, DEFAULT_PROMPTS, PROVIDER_PRESETS, THEMES } from "./config.js";
+import { APP_VERSION, DEFAULT_CONNECTION, DEFAULT_PROVIDER, DEFAULT_SAMPLERS, DEFAULT_PROMPTS, PROVIDER_PRESETS, PROMPT_TEMPLATES, THEMES } from "./config.js";
+import { convertSillyTavernPreset, isSillyTavernPreset } from "./st-preset.js";
 import { applyRules, compileRule, cleanFlags } from "./regex-engine.js";
 import { STAGE_KEYS, STAGE_META, normalizeToggles, defaultStageToggles, parseDirector, parseDice, normalizeWorld, applyWorldCommand, formatWorldSheet, normalizeChess, parseChessTriggers, renderBoardText, toFEN, startChessGame, playChessTurn, forfeitChess, buildStageBlocks } from "./stages.js";
 import { SUPERVISOR_ACTIONS, parseSupervisorReply, validateAction, normalizeAction, describeAction, buildSupervisorPrompt, localDraftCharacter, localPolishCharacter, isReadAction, isControlAction } from "./supervisor.js";
@@ -926,64 +927,97 @@ function clearBranchbar() {
   bar.hidden = true;
 }
 
-// Slim bar above the transcript: off-branch banner + branch switcher +
-// graph entry button.
-function renderBranchbar(rows, { leafId, latestId, hidden }) {
+// Slim bar above the transcript: chat identity + off-branch banner +
+// branch switcher + graph entry button.
+function renderBranchbar(rows, { leafId, latestId, hidden, charName = "", chatTitle = "", avatar = "" } = {}) {
   const bar = $("#branchbar");
   if (!bar) return;
   bar.innerHTML = "";
-  if (!rows.length) {
+  if (!rows.length && !charName && !chatTitle) {
     bar.hidden = true;
     return;
   }
   bar.hidden = false;
-  const offBranch = leafId != null && latestId != null && leafId !== latestId;
-  const sib = branchSiblings(rows, leafId);
-  if (offBranch || hidden) {
-    const banner = document.createElement("div");
-    banner.className = "branch-banner";
-    const info = document.createElement("span");
-    info.className = "bi";
-    info.textContent = offBranch
-      ? `On an older branch - ${hidden} later message${hidden === 1 ? "" : "s"} hidden.`
-      : `${hidden} message${hidden === 1 ? "" : "s"} on other branches.`;
-    banner.append(info);
-    if (offBranch) {
-      banner.append(actionButton("Newest ▶", "Jump to the newest message", () =>
-        setActiveLeaf(ui.chatId, latestId)));
+  if (rows.length) {
+    const offBranch = leafId != null && latestId != null && leafId !== latestId;
+    const sib = branchSiblings(rows, leafId);
+    if (offBranch || hidden) {
+      const banner = document.createElement("div");
+      banner.className = "branch-banner";
+      const info = document.createElement("span");
+      info.className = "bi";
+      info.textContent = offBranch
+        ? `On an older branch - ${hidden} later message${hidden === 1 ? "" : "s"} hidden.`
+        : `${hidden} message${hidden === 1 ? "" : "s"} on other branches.`;
+      banner.append(info);
+      if (offBranch) {
+        banner.append(actionButton("Newest ▶", "Jump to the newest message", () =>
+          setActiveLeaf(ui.chatId, latestId)));
+      }
+      bar.append(banner);
     }
-    bar.append(banner);
-  }
-  // Branch switcher: step between the continuations of the nearest fork.
-  if (sib && sib.siblings.length > 1) {
-    const row = document.createElement("div");
-    row.className = "branch-switch";
-    const label = document.createElement("span");
-    label.className = "bi";
-    label.textContent = sib.index >= 0
-      ? `Branch ${sib.index + 1}/${sib.siblings.length}`
-      : `${sib.siblings.length} ways forward`;
-    row.append(label);
-    const step = async (dir) => {
-      const n = sib.siblings.length;
-      let i = sib.index >= 0 ? sib.index : (dir > 0 ? -1 : 0);
-      i = (i + dir + n) % n;
-      await setActiveLeaf(ui.chatId, sib.siblings[i].id);
-    };
-    row.append(
-      actionButton("◀", "Previous branch", () => step(-1)),
-      actionButton("▶", "Next branch", () => step(1))
-    );
-    bar.append(row);
+    // Branch switcher: step between the continuations of the nearest fork.
+    if (sib && sib.siblings.length > 1) {
+      const row = document.createElement("div");
+      row.className = "branch-switch";
+      const label = document.createElement("span");
+      label.className = "bi";
+      label.textContent = sib.index >= 0
+        ? `Branch ${sib.index + 1}/${sib.siblings.length}`
+        : `${sib.siblings.length} ways forward`;
+      row.append(label);
+      const step = async (dir) => {
+        const n = sib.siblings.length;
+        let i = sib.index >= 0 ? sib.index : (dir > 0 ? -1 : 0);
+        i = (i + dir + n) % n;
+        await setActiveLeaf(ui.chatId, sib.siblings[i].id);
+      };
+      row.append(
+        actionButton("◀", "Previous branch", () => step(-1)),
+        actionButton("▶", "Next branch", () => step(1))
+      );
+      bar.append(row);
+    }
   }
   const grow = document.createElement("div");
   grow.className = "graph-open-row";
-  const gb = document.createElement("button");
-  gb.type = "button";
-  gb.textContent = `⑂ Graph (${rows.length})`;
-  gb.title = "Open the full chat graph";
-  gb.addEventListener("click", openGraph);
-  grow.append(gb);
+  if (charName || chatTitle) {
+    const idbox = document.createElement("div");
+    idbox.className = "chat-id";
+    const badge = document.createElement("span");
+    badge.className = "chat-id-av";
+    if (avatar) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.decoding = "async";
+      img.src = avatar;
+      badge.append(img);
+    } else {
+      badge.textContent = initialOf(charName || chatTitle);
+    }
+    const txt = document.createElement("div");
+    txt.className = "chat-id-txt";
+    const nm = document.createElement("span");
+    nm.className = "chat-id-name";
+    nm.textContent = charName || "Chat";
+    txt.append(nm);
+    if (chatTitle && chatTitle !== charName) {
+      const tt = document.createElement("span");
+      tt.className = "chat-id-title";
+      tt.textContent = chatTitle;
+      txt.append(tt);
+    }
+    idbox.append(badge, txt);
+    grow.append(idbox);
+  }
+  if (rows.length) {
+    const gb = document.createElement("button");
+    gb.type = "button";
+    gb.textContent = `⑂ Graph (${rows.length})`;
+    gb.title = "Open the full chat graph";
+    gb.addEventListener("click", openGraph);
+    grow.append(gb);
+  }
   bar.append(grow);
 }
 
@@ -1568,6 +1602,8 @@ async function renderCurrentChat(opts = {}) {
     if (ui.characterId == null) {
       applyChatBackground(null);
       clearBranchbar();
+      const inp = $("#input");
+      if (inp) inp.placeholder = "Message…";
       clearChatView("No characters yet. Tap ☰ to create or import one.");
       return;
     }
@@ -1577,6 +1613,8 @@ async function renderCurrentChat(opts = {}) {
       const ch = chars.find((c) => c.id === ui.characterId);
       applyChatBackground(ch);
       clearBranchbar();
+      const inp = $("#input");
+      if (inp) inp.placeholder = ch?.name ? `Message ${ch.name}…` : "Message…";
       $("#chat").innerHTML = "";
       if (ch?.first_mes) {
         const s = paintShell("assistant", ch.name, { avatar: ch.avatar });
@@ -1591,7 +1629,7 @@ async function renderCurrentChat(opts = {}) {
     ui.chatId = mine[0].id;
     persistUI();
   }
-  const { rows, chain, pathIds, leafId, latestId, hidden } = await getChatChain(ui.chatId);
+  const { rows, chain, pathIds, leafId, latestId, hidden, chat } = await getChatChain(ui.chatId);
   const [chars, personas] = await Promise.all([getCharacters(), listPersonas()]);
   const ch = chars.find((c) => c.id === ui.characterId);
   const me = personas.find((p) => p.id === ui.personaId);
@@ -1599,8 +1637,13 @@ async function renderCurrentChat(opts = {}) {
   const meName = me?.name || "You";
   const avOn = headerAvatarsOn();
   const showThought = getToggles().thought;
+  const inpEl = $("#input");
+  if (inpEl) inpEl.placeholder = chName && chName !== "Polyglot" ? `Message ${chName}…` : "Message…";
   applyChatBackground(ch);
-  renderBranchbar(rows, { leafId, latestId, hidden });
+  renderBranchbar(rows, {
+    leafId, latestId, hidden,
+    charName: chName, chatTitle: chat?.title || "", avatar: ch?.avatar || ""
+  });
   // keepScroll (a generation just finished): preserve the reader's place if
   // they scrolled up. A default render means fresh intent (open/send/edit).
   const keepScroll = !!opts.keepScroll;
@@ -1986,6 +2029,45 @@ function setReasoningStatus(msg) {
   if (el) el.textContent = msg;
 }
 
+// Prompt library in the Prompt tab: applying a template fills the form fields
+// only; Save preset is what persists them. Options come from config.js so the
+// UI and the templates stay a single source of truth.
+function updatePromptTemplateBlurb() {
+  const sel = $("#pr-template");
+  const note = $("#pr-template-blurb");
+  if (!sel || !note) return;
+  const t = PROMPT_TEMPLATES.find((x) => x.id === sel.value);
+  note.textContent = t?.blurb || "";
+}
+
+function populatePromptTemplates() {
+  const sel = $("#pr-template");
+  if (!sel) return;
+  sel.innerHTML = "";
+  for (const t of PROMPT_TEMPLATES) {
+    const o = document.createElement("option");
+    o.value = t.id;
+    o.textContent = t.name;
+    sel.append(o);
+  }
+  updatePromptTemplateBlurb();
+}
+
+function applyPromptTemplate() {
+  const sel = $("#pr-template");
+  const t = PROMPT_TEMPLATES.find((x) => x.id === (sel?.value || ""));
+  if (!t) return;
+  const p = t.prompts;
+  if ($("#pr-system")) $("#pr-system").value = p.system || "";
+  if ($("#pr-jailbreak")) $("#pr-jailbreak").value = p.jailbreak || "";
+  if ($("#pr-note")) $("#pr-note").value = p.authors_note || "";
+  if ($("#pr-depth")) $("#pr-depth").value = p.authors_note_depth ?? 2;
+  if ($("#pr-soften")) $("#pr-soften").value = p.reasoning_style || "";
+  if ($("#pr-prefill-use")) $("#pr-prefill-use").checked = !!p.prefill_enabled;
+  if ($("#pr-prefill-text")) $("#pr-prefill-text").value = p.prefill_text || "";
+  setPresetStatus(`Applied "${t.name}" to the form — tap Save preset to keep it.`);
+}
+
 // Rebuilds the Level select from the model's own modes (fetched descriptor,
 // else surveyed catalog, else the generic effort trio) and shows the schema
 // hint. Called by fillPresetForm and on model/mode changes.
@@ -2035,6 +2117,7 @@ async function handleFetchModes() {
   try {
     const { descriptor, source, note } = await fetchReasoningModes({
       model,
+      base_url: proxy.base_url || "",
       use_proxy: proxy.use_proxy,
       proxy_url: proxy.proxy_url
     });
@@ -2079,6 +2162,7 @@ function keyHintFor(prov) {
   const url = String(prov?.base_url || "").toLowerCase();
   if (url.includes("openrouter.ai")) return "sk-or-v1-…";
   if (url.includes("nvidia")) return "nvapi-…";
+  if (url.includes("generativelanguage.googleapis.com") || url.includes("gemini")) return "AIza…";
   return "API key";
 }
 
@@ -2402,7 +2486,7 @@ async function applyProviderPreset(key) {
       reasoning_kwargs: "",
       reasoning_modes: null,
       agentic_format: "auto",
-      samplers: { ...DEFAULT_SAMPLERS },
+      samplers: { ...DEFAULT_SAMPLERS, ...(def.samplers || {}) },
       prompts: { ...DEFAULT_PROMPTS }
     });
     preset = { id, name: def.preset_name || def.name, model: def.model };
@@ -3119,12 +3203,41 @@ async function handleImportChatFile(file) {
 }
 
 async function handlePresetImportFile(file) {
+  const setImportStatus = (msg) => {
+    const el = $("#presets-status");
+    if (el) el.textContent = msg;
+  };
   try {
     const data = JSON.parse(await file.text());
     const rows = Array.isArray(data) ? data : [data];
     let lastId = null;
+    let stCount = 0;
+    let plainCount = 0;
+    let stSummary = "";
     for (const p of rows) {
       if (!p || typeof p !== "object") continue;
+      // SillyTavern prompt presets (prompts array + prompt_order) map onto
+      // Polyglot's system / author's-note / sampler fields. Imported as a new
+      // preset; the provider and API key stay entirely separate.
+      if (isSillyTavernPreset(p)) {
+        const conv = convertSillyTavernPreset(p, file.name || "");
+        lastId = await savePreset({
+          name: conv.preset.name,
+          model: conv.preset.model,
+          model_meta: null,
+          reasoning_mode: conv.preset.reasoning_mode,
+          reasoning_value: conv.preset.reasoning_value,
+          reasoning_budget: conv.preset.reasoning_budget,
+          reasoning_kwargs: conv.preset.reasoning_kwargs,
+          reasoning_modes: null,
+          agentic_format: conv.preset.agentic_format,
+          samplers: { ...DEFAULT_SAMPLERS, ...conv.preset.samplers },
+          prompts: { ...DEFAULT_PROMPTS, ...conv.preset.prompts }
+        });
+        stCount++;
+        stSummary = `${conv.preset.name}: ${conv.stats.systemBlocks} system block${conv.stats.systemBlocks === 1 ? "" : "s"}, ${conv.stats.noteBlocks} depth note${conv.stats.noteBlocks === 1 ? "" : "s"}, ${conv.stats.droppedBlocks} disabled block${conv.stats.droppedBlocks === 1 ? "" : "s"} skipped`;
+        continue;
+      }
       const { id, ...rest } = p;
       void id;
       // Accept v1.5 model presets and legacy v1.4 presets with connection.*.
@@ -3148,6 +3261,7 @@ async function handlePresetImportFile(file) {
         samplers: { ...DEFAULT_SAMPLERS, ...(rest.samplers || {}) },
         prompts: { ...DEFAULT_PROMPTS, ...(rest.prompts || {}) }
       });
+      plainCount++;
       // If the file still carries a provider, import it too (once per base_url).
       if (legacy.base_url) {
         const existing = await listProviders();
@@ -3169,11 +3283,23 @@ async function handlePresetImportFile(file) {
     }
     await refreshPresets();
     await refreshProviders();
+    await renderPresetCards();
     updateComboLabels();
-    logInfo("E_UI_IMPORT", `preset imported (${rows.length})`);
+    if (stCount) {
+      const msg = stSummary || "SillyTavern preset converted";
+      setImportStatus(`Imported ${stCount} SillyTavern preset${stCount === 1 ? "" : "s"} — ${msg}. Pick it in the editor's list; set a model + provider to send.`);
+      setPresetStatus("Imported. Model is empty until you choose one for your provider.");
+    } else {
+      setImportStatus(`Imported ${plainCount} preset${plainCount === 1 ? "" : "s"}.`);
+    }
+    logInfo("E_UI_IMPORT", `preset imported (${rows.length}, st=${stCount})`);
   } catch (e) {
     logErr("E_UI_IMPORT", e.message);
-    window.alert(`Preset import failed: ${e.message}`);
+    const hint = /JSON/i.test(e?.message || "") || e instanceof SyntaxError
+      ? " (is the file complete? A truncated download is not valid JSON)"
+      : "";
+    setImportStatus(`Preset import failed: ${e.message}${hint}`);
+    window.alert(`Preset import failed: ${e.message}${hint}`);
   }
   refreshDiag();
 }
@@ -3615,7 +3741,7 @@ function trackKeyboard() {
 
 function registerSW() {
   if (!("serviceWorker" in navigator)) return;
-  window.addEventListener("load", async () => {
+  const start = async () => {
     try {
       const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
       const showBanner = () => $("#update-banner").classList.add("show");
@@ -3631,7 +3757,11 @@ function registerSW() {
     } catch {
       /* Offline file:// preview or private mode — app still works, no updates. */
     }
-  });
+  };
+  // init() awaits IndexedDB before wiring, so `load` may already have fired.
+  // Listen only while it is still pending; otherwise register immediately.
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
 }
 
 async function copyDiagReport() {
@@ -3679,15 +3809,26 @@ function viewIsFresh(name) {
 function showView(name) {
   view = name;
   localStorage.setItem("polyglot.view", name);
-  document.querySelectorAll("#tabs button").forEach((b) =>
-    b.classList.toggle("active", b.dataset.view === name || (name === "detail" && b.dataset.view === "chars")));
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    const on = b.dataset.view === name || (name === "detail" && b.dataset.view === "chars");
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    if (on && typeof b.scrollIntoView === "function") {
+      // Keep the active tab on screen in the horizontal mobile scroller.
+      try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch { /* noop */ }
+    }
+  });
   const inChat = name === "chat";
   const chatArea = $("#chat-area");
   if (chatArea) chatArea.style.display = inChat ? "" : "none";
   else $("#chat").style.display = inChat ? "" : "none";
   $("#composer").style.display = inChat ? "" : "none";
+  // Hide the bar with display (not `hidden`) so its own `hidden` state —
+  // owned by renderBranchbar() — survives a tab round-trip. Setting
+  // `hidden = true` here used to make the Graph button vanish for good
+  // after visiting any other tab until the chat re-rendered.
   const bb = $("#branchbar");
-  if (bb && !inChat) bb.hidden = true;
+  if (bb) bb.style.display = inChat ? "" : "none";
   $("#views").style.display = inChat ? "none" : "";
   for (const v of ["home", "chars", "detail", "presets", "books", "regex", "stages", "games", "forge"]) {
     const el = $(`#view-${v}`);
@@ -3747,6 +3888,18 @@ function avatarImg(src, cls = "av") {
   return img;
 }
 
+// Avatar or an initial badge. Cards without art used to leave an empty
+// 40-56px hole before the name; the badge keeps the grid aligned and gives
+// every character a recognizable mark.
+function avatarNode(src, name, cls = "av") {
+  if (src) return avatarImg(src, cls);
+  const badge = document.createElement("span");
+  badge.className = cls + " av-initial";
+  badge.textContent = initialOf(name);
+  badge.setAttribute("aria-hidden", "true");
+  return badge;
+}
+
 async function refreshHome() {
   const grid = $("#recent-grid");
   if (!grid) return;
@@ -3755,7 +3908,7 @@ async function refreshHome() {
   const byChar = new Map(chars.map((c) => [c.id, c]));
   const sorted = [...chats].sort((a, b) => b.updated_at - a.updated_at).slice(0, 8);
   if (!sorted.length) {
-    grid.innerHTML = `<div class="card wide">No conversations yet. Create a character, then start chatting — everything stays on-device.</div>`;
+    grid.innerHTML = `<div class="card wide empty-card"><strong>No conversations yet</strong><span class="csub">Create a character, then start chatting — everything stays on-device.</span></div>`;
     markViewFresh("home");
     return;
   }
@@ -3767,7 +3920,7 @@ async function refreshHome() {
     card.tabIndex = 0;
     const row = document.createElement("div");
     row.className = "crow";
-    row.append(avatarImg(ch?.avatar));
+    row.append(avatarNode(ch?.avatar, ch?.name || h.title || "Chat"));
     const tx = document.createElement("div");
     tx.style.minWidth = "0";
     const t = document.createElement("div");
@@ -3817,7 +3970,7 @@ async function renderCharsView() {
     for (const c of rows) {
       const row = document.createElement("div");
       row.className = "row" + (c.id === ui.characterId ? " active" : "");
-      row.append(avatarImg(c.avatar));
+      row.append(avatarNode(c.avatar, c.name));
       const nm = document.createElement("span");
       nm.className = "nm";
       nm.style.cursor = "pointer";
@@ -3869,12 +4022,20 @@ async function renderDetailView() {
   detailCharId = c.id;
   localStorage.setItem("polyglot.detailChar", String(c.id));
   const av = $("#detail-avatar");
+  const avInit = $("#detail-av-initial");
   if (c.avatar) {
     av.src = c.avatar;
     av.style.visibility = "";
+    av.hidden = false;
+    if (avInit) avInit.hidden = true;
   } else {
     av.removeAttribute("src");
     av.style.visibility = "hidden";
+    av.hidden = true;
+    if (avInit) {
+      avInit.textContent = initialOf(c.name);
+      avInit.hidden = false;
+    }
   }
   $("#detail-name").textContent = c.name;
   $("#detail-sub").textContent = (c.description || "").slice(0, 140);
@@ -3886,7 +4047,7 @@ async function renderDetailView() {
   for (const h of sorted) {
     const row = document.createElement("div");
     row.className = "row" + (h.id === ui.chatId ? " active" : "");
-    row.append(avatarImg(c.avatar));
+    row.append(avatarNode(c.avatar, c.name));
     const tx = document.createElement("span");
     tx.className = "nm";
     tx.style.cursor = "pointer";
@@ -6308,6 +6469,24 @@ function hexToRgb(hex) {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
+// Relative luminance (0 = black, 1 = white) used to pick readable
+// foregrounds and detect light themes without hardcoding per-theme flags.
+function rgbLum(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lin = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function mixHex(a, b, t) {
+  const x = hexToRgb(a);
+  const y = hexToRgb(b);
+  const ch = (p, q) => Math.round(p + (q - p) * t).toString(16).padStart(2, "0");
+  return `#${ch(x.r, y.r)}${ch(x.g, y.g)}${ch(x.b, y.b)}`;
+}
+
 function applyTheme(name, vars = null) {
   const base = THEMES[name] || (name === "custom" ? THEMES.polyglot : THEMES.polyglot);
   const v = vars || base;
@@ -6321,6 +6500,17 @@ function applyTheme(name, vars = null) {
   root.style.setProperty("--accent", v.accent);
   root.style.setProperty("--action", v.action);
   root.style.setProperty("--dialogue", v.dialogue);
+  // Derived surfaces: bubble fills, accent ink, soft tints and code/diag
+  // backgrounds follow the active theme. Without this, Paper Light kept the
+  // hardcoded dark bubbles and rendered dark-on-dark message text.
+  const light = rgbLum(v.bg) > 0.5;
+  root.style.setProperty("--accent-ink", rgbLum(v.accent) > 0.28 ? "#0b1020" : "#ffffff");
+  root.style.setProperty("--bubble-user", light ? mixHex(v.panel, v.accent, 0.16) : mixHex(v.panel, v.accent, 0.30));
+  root.style.setProperty("--bubble-ai", v.panel);
+  root.style.setProperty("--accent-soft", light ? mixHex(v.panel, v.accent, 0.12) : mixHex(v.bg2, v.accent, 0.18));
+  root.style.setProperty("--code-bg", light ? "rgba(15, 20, 32, 0.08)" : "rgba(0, 0, 0, 0.3)");
+  root.style.setProperty("--diag-bg", light ? mixHex(v.bg, "#000000", 0.04) : mixHex(v.bg, "#000000", 0.35));
+  root.style.setProperty("--danger", light ? "#b3261e" : "#ffb4b4");
   // Scrim for the chat backdrop follows the theme background so light
   // themes get a pale wash instead of a dark one.
   const rgb = hexToRgb(v.bg);
@@ -6613,6 +6803,20 @@ async function init() {
   };
   $("#btn-openrouter")?.addEventListener("click", applyOpenRouter);
   $("#btn-openrouter-drawer")?.addEventListener("click", applyOpenRouter);
+  const applyGemini = async () => {
+    try {
+      await applyProviderPreset("gemini");
+    } catch (e) {
+      logErr("E_PROVIDER", e.message);
+      setProviderStatus(`Gemini preset failed: ${e.message}`);
+      refreshDiag();
+    }
+  };
+  $("#btn-gemini")?.addEventListener("click", applyGemini);
+  $("#btn-gemini-drawer")?.addEventListener("click", applyGemini);
+  populatePromptTemplates();
+  $("#pr-template")?.addEventListener("change", updatePromptTemplateBlurb);
+  $("#btn-pr-apply")?.addEventListener("click", applyPromptTemplate);
   $("#btn-provider-new")?.addEventListener("click", async () => {
     const name = window.prompt("Provider name:", "Nvidia NIM");
     if (!name) return;

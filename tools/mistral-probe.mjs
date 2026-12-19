@@ -8,8 +8,13 @@
 
    The key is read from NVIDIA_API_KEY (or NIM_API_KEY) and is only ever put
    in the Authorization header. It is never printed, logged or written.
+   A repo-local .env file (ignored by git) is loaded automatically when
+   present; shell environment variables still take precedence.
 
    Run:
+     Copy .env.example to .env, set NVIDIA_API_KEY=... locally, then:
+     node tools/mistral-probe.mjs
+   Or pass the key for one shell:
      $env:NVIDIA_API_KEY="nvapi-..."
      node tools/mistral-probe.mjs
 
@@ -21,7 +26,18 @@
      --max-cases=<n>             stop after n cases (debug)
 */
 
+import { fileURLToPath } from "node:url";
 import { buildPayload, resolveEndpoint } from "../js/api-client.js";
+
+// Load the gitignored repo-root .env when present so local runs need no shell
+// setup. Shell variables already set win (loadEnvFile never overwrites them).
+if (typeof process.loadEnvFile === "function") {
+  try {
+    process.loadEnvFile(fileURLToPath(new URL("../.env", import.meta.url)));
+  } catch {
+    /* no local .env — use the shell environment */
+  }
+}
 
 const MODEL = (process.argv.find((a) => a.startsWith("--model=")) || "").slice(8) || process.env.PROBE_MODEL || "mistralai/mistral-large-4-1t-a52b";
 const RELAY = (process.argv.find((a) => a.startsWith("--relay=")) || "").slice(8) || process.env.POLYGLOT_RELAY || "https://polyglot-relay.spoogboog5599.workers.dev/";
@@ -35,7 +51,7 @@ const routes = process.argv.includes("--direct-only")
     : ["direct", "relay"];
 
 if (!KEY) {
-  console.error("No key. Set NVIDIA_API_KEY (or NIM_API_KEY) in this shell, then rerun.");
+  console.error("No key. Set NVIDIA_API_KEY (or NIM_API_KEY) in .env or this shell, then rerun.");
   process.exit(2);
 }
 

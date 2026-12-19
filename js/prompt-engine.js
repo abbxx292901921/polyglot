@@ -261,6 +261,36 @@ const SOFTENERS = {
   terse: "Reasoning style: skip extended deliberation. Reason in one or two short sentences at most, then reply immediately."
 };
 
+// Inline reasoning tags some models/relays leak into the visible content
+// stream. Chat history must never carry them back to the provider: they waste
+// context, confuse the next turn, and strict templates can reject them.
+const THOUGHT_TAG_NAMES = "think|thinking|thought|reasoning";
+const THOUGHT_BLOCK_RE = new RegExp(`<\\s*(${THOUGHT_TAG_NAMES})\\b[^>]*>[\\s\\S]*?<\\s*/\\s*\\1\\s*>`, "gi");
+const THOUGHT_LEADING_OPEN_RE = new RegExp(`^\\s*<\\s*(?:${THOUGHT_TAG_NAMES})\\b[^>]*>[\\s\\S]*$`, "i");
+const THOUGHT_CONTROL_BLOCK_RE = /<\|begin_of_thought\|>[\s\S]*?<\|end_of_thought\|>/gi;
+const THOUGHT_CONTROL_TOKEN_RE = /<\|(?:begin|end)_of_thought\|>/gi;
+
+// Removes complete  thinking/<thinking>/<thought>/<reasoning> blocks (any
+// case), the <|begin_of_thought|> block, and an unclosed leading thought
+// block. Ordinary prose that merely mentions a tag later is kept.
+export function stripThoughtTags(text) {
+  let out = String(text ?? "");
+  if (!out) return out;
+  let changed = false;
+  const controlBlock = out.replace(THOUGHT_CONTROL_BLOCK_RE, "");
+  if (controlBlock !== out) { out = controlBlock; changed = true; }
+  const control = out.replace(THOUGHT_CONTROL_TOKEN_RE, "");
+  if (control !== out) { out = control; changed = true; }
+  const blocks = out.replace(THOUGHT_BLOCK_RE, "");
+  if (blocks !== out) { out = blocks; changed = true; }
+  if (THOUGHT_LEADING_OPEN_RE.test(out)) {
+    out = out.replace(THOUGHT_LEADING_OPEN_RE, "");
+    changed = true;
+  }
+  if (!changed) return out;
+  return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 // Full pipeline: macros → lorebook → stages → depth inject → budget → prefill.
 // history: [{role, content}] oldest→newest (already macro-safe raw text).
 // stageBlocks: prebuilt system strings from stages.js buildStageBlocks (already safe).
@@ -294,7 +324,12 @@ export function buildMessages({
     if (typeof b === "string" && b.trim()) msgs.push({ role: "system", content: b.slice(0, 4000) });
   }
   if (jb) msgs.push({ role: "system", content: jb });
-  for (const h of history) msgs.push({ role: h.role, content: h.content });
+  for (const h of history) {
+    const content = h.role === "assistant" && typeof h.content === "string"
+      ? stripThoughtTags(h.content)
+      : h.content;
+    msgs.push({ role: h.role, content });
+  }
   if (note) msgs = injectAtDepth(msgs, note, authorsNoteDepth);
   const { messages, estimated, dropped } = applyTokenBudget(msgs, budget);
   if (prefill) messages.push({ role: "assistant", content: prefill });

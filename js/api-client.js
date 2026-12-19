@@ -21,7 +21,7 @@
    that still embed connection.* keep working via mergeReasoning's mapping. */
 
 import { streamSSE } from "./sse-streamer.js";
-import { normalizeAgentic } from "./prompt-engine.js";
+import { normalizeAgentic, stripThoughtTags } from "./prompt-engine.js";
 import { mergeReasoning, agenticWanted, applyThinking, catalogLookup, parseModesPage } from "./reasoning-modes.js";
 import { normalizeModelCatalog, capabilitySet } from "./model-catalog.js";
 
@@ -78,6 +78,31 @@ export function buildPayload(preset, messages) {
   }
 
   let msgs = Array.isArray(messages) ? messages : [];
+  // Reasoning traces belong to the model, not the transcript. A stored
+  // reasoning_content field or an inline thought block that leaked into an
+  // assistant message must not go back to the provider: it wastes context,
+  // confuses the next turn, and strict templates can reject it. Strip before
+  // the empty-message filter so a thought-only reply becomes an empty message
+  // and is dropped, never sent as blank content.
+  let strippedThoughts = 0;
+  msgs = msgs.map((m) => {
+    if (!m || typeof m !== "object") return m;
+    const out = { ...m };
+    delete out.reasoning_content;
+    delete out.reasoning;
+    delete out.thought;
+    if (out.role === "assistant" && typeof out.content === "string") {
+      const cleaned = stripThoughtTags(out.content);
+      if (cleaned !== out.content) {
+        out.content = cleaned;
+        strippedThoughts++;
+      }
+    }
+    return out;
+  });
+  if (strippedThoughts) {
+    notes.push(`E_THOUGHT_STRIP: removed inline reasoning from ${strippedThoughts} assistant message${strippedThoughts === 1 ? "" : "s"} before send.`);
+  }
   // Empty messages are poison on strict chat templates: Mistral Large 4's
   // template raises "must have non-empty content" for a null/undefined
   // message, and an empty assistant greeting (a card with no first_mes) is
@@ -232,16 +257,35 @@ export async function fetchModels(opts) {
   return (await fetchModelCatalog(opts)).map((m) => m.id);
 }
 
-// Resolves a model's thinking knobs from its own OpenAPI page on
+// Resolves a model's thinking knobs from the built-in catalog, or — for
+// NVIDIA NIM models — from the model's own OpenAPI page on
 // docs.api.nvidia.com (public docs; the provider key is NEVER sent here).
 // Model ids like "stepfun-ai/step-5-preview" map to slugs like
-// "stepfun-ai-step-5-preview-infer". Never throws: docs fetch is
-// CORS-blocked from browsers without a proxy, so any failure falls back to
-// the surveyed catalog in reasoning-modes.js. Resolves
-// { descriptor, source: "fetched"|"catalog"|"none", note }.
-export async function fetchReasoningModes({ model, use_proxy, proxy_url, signal } = {}) {
+// "stepfun-ai-step-5-preview-infer". Non-NVIDIA providers (Gemini, etc.) have
+// no NVIDIA docs page, so they resolve straight from the catalog without a
+// network request. Never throws except on abort: docs fetch is CORS-blocked
+// from browsers without a proxy, so any failure falls back to the catalog.
+// Resolves { descriptor, source: "fetched"|"catalog"|"none", note }.
+export async function fetchReasoningModes({ model, base_url, use_proxy, proxy_url, signal } = {}) {
   const id = String(model || "").trim();
   if (!id) throw new Error("E_MODES_FETCH: no model name — pick a model first.");
+  const base = String(base_url || "").toLowerCase();
+  const nonNvidia = base && !base.includes("nvidia");
+  if (nonNvidia) {
+    const cat = catalogLookup(id);
+    if (cat) {
+      return {
+        descriptor: cat,
+        source: "catalog",
+        note: `Built-in catalog for ${id} (${cat.hint || "no knobs"}).`
+      };
+    }
+    return {
+      descriptor: null,
+      source: "none",
+      note: `No built-in reasoning schema for ${id} — mode "off" sends no reasoning keys.`
+    };
+  }
   const slug = id.toLowerCase().replace(/[\/. _]+/g, "-").replace(/[^a-z0-9-]/g, "") + "-infer";
   const url = proxified({ use_proxy, proxy_url }, "docs.api.nvidia.com", "/nim/reference/" + slug);
   try {

@@ -76,14 +76,19 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
   NEVER re-render a whole bubble per token. `getRev()` + `viewSignature`
   decide whether a view needs rebuilding at all.
 - `js/prompt-engine.js` — pure context pipeline: resolveMacros, estimateTokens,
-  scanLorebook, injectAtDepth, applyTokenBudget, buildMessages (+reasoningStyle
-  softener), normalizeAgentic (strict user/assistant alternation, final user).
+  stripThoughtTags (removes assistant inline think/thinking/thought/reasoning
+  blocks and `<|begin_of_thought|>` blocks; buildMessages applies it to
+  assistant history before budgeting), scanLorebook, injectAtDepth,
+  applyTokenBudget, buildMessages (+reasoningStyle softener), normalizeAgentic
+  (strict user/assistant alternation, final user).
   Tree helpers: sortRows, parentMap, activeChain, childrenMap, tidyLayout
   (leaves take sequential lanes, parents sit at the mean of their children).
 - `js/sse-streamer.js` — SSE decoder (TextDecoder stream) + createThinkSplitter
   for split `<think>` tags; routes reasoning_content + inline thinks to reasoning.
 - `js/api-client.js` — buildPayload (allowlist + ONE validated thinking knob +
-  `model_meta` sampler filtering) + sanitizePayload wrapper, resolveEndpoint
+  `model_meta` sampler filtering + assistant thought-tag strip and
+  reasoning_content/reasoning/thought field removal with `E_THOUGHT_STRIP`) +
+  sanitizePayload wrapper, resolveEndpoint
   (proxy-aware), fetchModelCatalog/fetchModels (normalized provider /models),
   fetchReasoningModes (docs OpenAPI page, key never sent, catalog fallback),
   sendChat streaming via fetch + streamSSE with onNote surfacing.
@@ -99,6 +104,13 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
   reasoningDescriptor (source `"provider"`), capabilitySet/capabilityAllows,
   formatContext, formatPricePerMillion, formatPricePair. No DOM/fetch/storage;
   provider fields are untrusted and reduced to plain strings/numbers.
+- `js/st-preset.js` — pure SillyTavern prompt-preset converter: detects a
+  SillyTavern JSON (`prompts` array + `prompt_order`), maps enabled blocks
+  before the `chatHistory` marker to the system prompt, blocks after it to the
+  depth author's note, and maps top-level samplers (`openai_max_tokens`,
+  `openai_max_context`, `top_k`, `min_p`, penalties, stop, `reasoning_effort`).
+  No DOM/storage/fetch; every field is read defensively because imported JSON
+  is untrusted.
 - `js/png-parser.js` — card ingestion: walkChunks, tEXt/zTXt/iTXt, chara/ccv3
   (V3 wins), parsePNGCard/parseCharacterJSON/normalizeCharacter,
   fileToAvatarDataURL (512px webp→jpeg fallback).
@@ -141,6 +153,9 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
 5. SW: never cache POST or API. Same-origin GET assets only.
 6. Keys: never log, never put in URLs, never commit. Vault export strips
    `connection.api_key` unless `includeKeys:true`. Respect `.gitignore`.
+   Local live-test keys live only in repo-root `.env` (gitignored; `.env.example`
+   is the value-free template). Never paste a real key into source, tests, logs
+   or chat.
 7. Mobile: keep `100dvh` + `env(safe-area-inset-*)` + `visualViewport` keyboard
    offset. `navigator.vibrate` is Android-only — always try/catch.
 8. Keep it light: no new dependencies without explicit user approval. Prefer
@@ -404,3 +419,66 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
   `mergeReasoning` uses it when no fetched `reasoning_modes` exists. No DB
   migration; version/cache v1.9.4 so cache-first clients receive the new
   module.
+- v1.9.5 DONE: visual + QoL polish pass. FIXED: Paper Light rendered message
+  text dark-on-dark because `--bubble-user`/`--bubble-ai`/`--accent-ink` were
+  hardcoded dark values; `applyTheme()` now derives bubbles, accent ink, soft
+  tints, code/diag backgrounds and danger color from the active theme (via
+  new `rgbLum`/`mixHex`), so light and custom themes stay readable. FIXED:
+  leaving the Chat tab hid `#branchbar` with `hidden = true`, and returning to
+  a fresh chat view never restored it — the Graph button vanished until a
+  re-render. `showView()` now hides it with `display` only. ADDED: chat header
+  row (initial/avatar badge + character name + chat title) beside the Graph
+  button, composer placeholder names the character, initial-badge avatar
+  fallbacks on home cards/lists/detail, full-width home empty card, themed
+  thin scrollbars, brand mark in topbar, active-tab auto-scroll +
+  `aria-selected`, card/row/button hover and focus-visible states, compact
+  message action row that fades in on desktop hover, wrapped button rows,
+  wider desktop drawers, 16px mobile form fields (no iOS focus zoom), and an
+  updated stale "Phase 0 shell" empty-state message. No DB migration; version/
+  cache v1.9.5.
+- v1.9.6 DONE: Google Gemini support, prompt library, SillyTavern preset
+  import. ADDED: `PROVIDER_PRESETS.gemini` in `config.js`
+  (`https://generativelanguage.googleapis.com/v1beta/openai`, starter model
+  `gemini-3.8-flash`, key hint `AIza…`) and a `+ Gemini` button in the Presets
+  tab and the settings drawer; `applyProviderPreset()` now merges the
+  starter's sampler overrides. `reasoning-modes.js` gained a Gemini CATALOG
+  block (helium / 4-neon·hydrogen / 4-carbon·argon / 3.8-flash / 3.x /
+  3.x-flash-lite / 2.5 / generic) with per-model effort enums, `strict_roles`,
+  `always_thinks`, `reasoning_in_max_tokens`, and `thinks_by_default` for 2.5;
+  `applyThinking` moves the shared-budget bump BEFORE the "off" early return so
+  always-thinking Gemini 3/4 (and 2.5's default) with `max_tokens < 4096` are
+  raised to 16384 instead of dying mid-thought — the likely cause of the
+  Gemini "empty reply" failure; "off" on non-thinking models (Mistral) still
+  sends no knob and no bump. `mergeDescriptor` keeps catalog wire flags
+  (`strict_roles`, budget-sharing) when provider model metadata supplies the
+  effort list. `fetchReasoningModes({base_url})` skips the NVIDIA docs page for
+  non-NVIDIA providers and resolves from the catalog without a network call.
+  Prompt tab: `PROMPT_TEMPLATES` (Cinematic RP, Literary Novel, Quick Banter,
+  Assistant — original wording, no third-party text) plus a "Prompt library"
+  picker + "Use template" button; applying fills the form, Save persists.
+  Import: `js/st-preset.js` converts SillyTavern preset JSON (like the Freaky
+  Frankenstein series) into a Polyglot preset — enabled blocks before
+  `chatHistory` become the system prompt, blocks after it become a depth
+  author's note, markers and disabled blocks are skipped, and top-level
+  samplers/`reasoning_effort` map over. Presets tab shows an import status line
+  (`#presets-status`), including a truncated-file hint on JSON parse errors.
+  `DEFAULT_PROMPTS.system` upgraded to a concrete roleplay directive.
+  `tools/gemini-st.test.mjs` covers the catalog, payload normalization/budget
+  bump, effort validation, non-NVIDIA modes fetch and ST conversion. No DB
+  migration; version/cache v1.9.6 (sw.js also caches `js/st-preset.js`).
+- v1.9.7 DONE: chat history strips thought tokens before the API call.
+  `stripThoughtTags` in `prompt-engine.js` removes complete
+  `<think>`/`<thinking>`/`<thought>`/`<reasoning>` blocks (any case),
+  `<|begin_of_thought|>...<|end_of_thought|>` blocks, stray tokens, and an
+  unclosed leading thought block, while leaving ordinary prose and user
+  messages untouched. `buildMessages` applies it to assistant history (so
+  thoughts do not consume the context budget), and `buildPayload`
+  defensively re-strips assistant messages before the empty filter, drops
+  `reasoning_content`/`reasoning`/`thought` fields, reports `E_THOUGHT_STRIP`,
+  and drops thought-only replies via `E_EMPTY_MSG`. Stored reasoning traces
+  are never sent. `tools/thought-strip.test.mjs` covers helper, context and
+  wire behavior. Also fixed SW auto-registration: `registerSW()` waited on a
+  `load` listener attached only after `init()`'s async DB boot, so when `load`
+  had already fired (fast local loads) the service worker never registered;
+  it now starts immediately when `document.readyState === "complete"`.
+  No DB migration; version/cache v1.9.7.
