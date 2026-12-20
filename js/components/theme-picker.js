@@ -4,7 +4,7 @@
 // real theme variables on <html>.
 
 import { el, icon } from "../dom.js";
-import { THEMES } from "../../../js/config.js";
+import { THEMES } from "../config.js";
 import {
   THEME_ORDER, V2_THEMES, CUSTOM_FIELDS, buildCustomVars, readSavedCustom
 } from "../services/theme.js";

@@ -6,15 +6,15 @@
 // preservation + Retry metadata, and clean background recovery.
 // API keys are never logged or included in error strings.
 
-import { sendChat } from "../../../js/api-client.js";
-import { info as logInfo, warn as logWarn, err as logErr } from "../../../js/diagnostics.js";
+import { sendChat } from "../api-client.js";
+import { info as logInfo, warn as logWarn, err as logErr } from "../diagnostics.js";
 import { buildChatContext, autoTitleFromText, isDefaultChatTitle, characterLabel, personaLabel } from "./context.js";
 import {
   chainInfo,
   planRegenerate,
   planRetryFromUser,
   planContinue
-} from "../../../js/chat-tree.js";
+} from "../chat-tree.js";
 import {
   getWorldState,
   buildDirectorBlock,

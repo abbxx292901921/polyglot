@@ -29,9 +29,9 @@ import {
   planSiblingSwitch,
   planDeleteRepair,
   planLeafSwitch
-} from "../../../js/chat-tree.js";
-import { createLiveRenderer, frameOnce } from "../../../js/rich-render.js";
-import { warn as logWarn } from "../../../js/diagnostics.js";
+} from "../chat-tree.js";
+import { createLiveRenderer, frameOnce } from "../rich-render.js";
+import { warn as logWarn } from "../diagnostics.js";
 
 const CHUNK_SIZE = 60;
 

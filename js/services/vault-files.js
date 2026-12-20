@@ -8,7 +8,7 @@
 import { downloadText } from "../dom.js";
 import { STORAGE, writeString } from "../store.js";
 import { MAX_VAULT_BYTES } from "../repo.js";
-import { info as logInfo, err as logErr } from "../../../js/diagnostics.js";
+import { info as logInfo, err as logErr } from "../diagnostics.js";
 
 export const VAULT_ACCEPT = "application/json,.json";
 

@@ -7,7 +7,7 @@ import {
   autoTitleFromText,
   isDefaultChatTitle,
   collectLoreEntries
-} from "../v2/js/services/context.js";
+} from "../js/services/context.js";
 
 let pass = 0;
 let fail = 0;

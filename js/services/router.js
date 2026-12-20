@@ -13,7 +13,7 @@
 
 import { clear } from "../dom.js";
 import { STORAGE } from "../store.js";
-import { err as logErr } from "../../../js/diagnostics.js";
+import { err as logErr } from "../diagnostics.js";
 
 export const ROOT_TABS = ["home", "chars", "chat", "library"];
 const ALL_TABS = new Set([...ROOT_TABS, "lab"]);

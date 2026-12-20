@@ -3,7 +3,7 @@
 // applied theme also derives readable bubbles, accent ink, danger, code and
 // chat scrim tokens via luminance, ported from v1's applyTheme.
 
-import { THEMES } from "../../../js/config.js";
+import { THEMES } from "../config.js";
 import { STORAGE } from "../store.js";
 
 export const THEME_ORDER = ["system", "starlight", "ember", "biolume", "polyglot", "agnai", "amoled", "light", "custom"];

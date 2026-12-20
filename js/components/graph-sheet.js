@@ -5,8 +5,8 @@
 // fork-from-here (composer focus handled by caller). Zero innerHTML.
 
 import { el, icon, svgEl, clear, truncate, timeAgo } from "../dom.js";
-import { tidyLayout } from "../../../js/prompt-engine.js";
-import { buildRuns, chainInfo } from "../../../js/chat-tree.js";
+import { tidyLayout } from "../prompt-engine.js";
+import { buildRuns, chainInfo } from "../chat-tree.js";
 
 function computeLayout(rows, collapsed, rotated) {
   const runs = buildRuns(rows, collapsed);

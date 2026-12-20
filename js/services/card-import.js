@@ -7,7 +7,7 @@ import {
   parseCharacterJSON,
   normalizeCharacter,
   fileToAvatarDataURL
-} from "../../../js/png-parser.js";
+} from "../png-parser.js";
 
 export const CARD_ACCEPT = "image/png,application/json,.png,.json";
 

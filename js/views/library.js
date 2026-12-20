@@ -16,9 +16,9 @@ import {
 } from "../components/library-editors.js";
 import { updateSelection, setLibraryTab } from "../store.js";
 import { applyTint } from "../services/palette.js";
-import { DEFAULT_SAMPLERS, DEFAULT_PROMPTS } from "../../../js/config.js";
-import { applyRules } from "../../../js/regex-engine.js";
-import { warn as logWarn } from "../../../js/diagnostics.js";
+import { DEFAULT_SAMPLERS, DEFAULT_PROMPTS } from "../config.js";
+import { applyRules } from "../regex-engine.js";
+import { warn as logWarn } from "../diagnostics.js";
 
 const TABS = [
   { value: "presets", label: "Presets" },

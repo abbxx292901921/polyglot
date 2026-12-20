@@ -11,9 +11,9 @@ import {
   scanLorebook,
   buildMessages,
   stripThoughtTags
-} from "../../../js/prompt-engine.js";
-import { applyRules } from "../../../js/regex-engine.js";
-import { DEFAULT_PROMPTS, DEFAULT_SAMPLERS } from "../../../js/config.js";
+} from "../prompt-engine.js";
+import { applyRules } from "../regex-engine.js";
+import { DEFAULT_PROMPTS, DEFAULT_SAMPLERS } from "../config.js";
 
 export function characterLabel(character) {
   const n = typeof character?.name === "string" ? character.name.trim() : "";

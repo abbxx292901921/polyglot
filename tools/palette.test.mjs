@@ -2,7 +2,7 @@
    pixel sampling, and cache behavior.
    Run with: node tools/palette.test.mjs */
 
-import { paletteFromName, sampleAvatarPixels, createPaletteService } from "../v2/js/services/palette.js";
+import { paletteFromName, sampleAvatarPixels, createPaletteService } from "../js/services/palette.js";
 
 let pass = 0;
 let fail = 0;

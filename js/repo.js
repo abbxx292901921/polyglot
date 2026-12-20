@@ -3,11 +3,11 @@
 // narrowly after local writes, mirrors changes to other tabs over a validated
 // BroadcastChannel, and wraps vault import in preflight + rollback.
 
-import * as db from "../../js/db.js";
+import * as db from "./db.js";
 import {
   DEFAULT_PROVIDER, DEFAULT_SAMPLERS, DEFAULT_PROMPTS
-} from "../../js/config.js";
-import { info, warn, err } from "../../js/diagnostics.js";
+} from "./config.js";
+import { info, warn, err } from "./diagnostics.js";
 import { DOMAIN_NAMES } from "./store.js";
 
 export const MAX_VAULT_BYTES = 64 * 1024 * 1024;

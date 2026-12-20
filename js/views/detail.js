@@ -10,7 +10,7 @@ import { emptyState, hintRow } from "../components/empty-state.js";
 import { openCardEditor } from "../components/card-editor.js";
 import { updateSelection } from "../store.js";
 import { applyTint } from "../services/palette.js";
-import { warn as logWarn } from "../../../js/diagnostics.js";
+import { warn as logWarn } from "../diagnostics.js";
 
 function dateLabel(ts) {
   const n = Number(ts);

@@ -259,7 +259,7 @@ process.on("unhandledRejection", (e) => {
 const realErr = console.error;
 console.error = (...a) => { errors.push(a.map(String).join(" ")); realErr(...a); };
 
-const mod = await import("../v2/js/main.js");
+const mod = await import("../js/main.js");
 const marker = globalThis.__V2_BOOT__;
 
 let pass = 0;

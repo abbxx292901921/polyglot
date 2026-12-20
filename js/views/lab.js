@@ -13,7 +13,7 @@ import { searchField } from "../components/search-field.js";
 import { emptyState, hintRow } from "../components/empty-state.js";
 import { setPrivacyShield, setSolid, updateToggles } from "../store.js";
 import { applyTint } from "../services/palette.js";
-import { createLiveRenderer } from "../../../js/rich-render.js";
+import { createLiveRenderer } from "../rich-render.js";
 import { V2_LABEL, V2_VERSION } from "../version.js";
 
 const AVATAR_OPTIONS = [

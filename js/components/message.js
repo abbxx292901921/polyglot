@@ -6,9 +6,9 @@
 // receives the string produced by renderMessageHtml().
 
 import { el, icon, timeAgo } from "../dom.js";
-import { applyRules } from "../../../js/regex-engine.js";
-import { renderRich } from "../../../js/rich-render.js";
-import { estimateTokens } from "../../../js/prompt-engine.js";
+import { applyRules } from "../regex-engine.js";
+import { renderRich } from "../rich-render.js";
+import { estimateTokens } from "../prompt-engine.js";
 import { avatarNode } from "./avatar.js";
 
 export function renderMessageHtml(raw, { rules = null, characterId = null } = {}) {

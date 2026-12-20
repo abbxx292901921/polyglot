@@ -108,8 +108,8 @@ globalThis.indexedDB = {
   }
 };
 
-const { createAppStore, updateSelection, togglePin, setComposerDraft } = await import("../v2/js/store.js");
-const repo = await import("../v2/js/repo.js");
+const { createAppStore, updateSelection, togglePin, setComposerDraft } = await import("../js/store.js");
+const repo = await import("../js/repo.js");
 
 let pass = 0;
 let fail = 0;

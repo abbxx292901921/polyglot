@@ -4,7 +4,7 @@
 
 import * as diagnostics from "../js/diagnostics.js";
 import { exportVaultToJSON, openDB, saveProvider } from "../js/db.js";
-import { createGenerationService } from "../v2/js/services/generation.js";
+import { createGenerationService } from "../js/services/generation.js";
 
 const SENTINEL = "sk-POLYGLOT-SENTINEL-DO-NOT-LEAK-4242";
 

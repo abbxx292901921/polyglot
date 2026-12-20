@@ -597,3 +597,13 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
     `story-brain.js`, wired into `chat-io.js` per-chat JSON export/import with
     full `byMsg` ID remapping (backward-compatible with v1).
   - Bumped `v2/js/version.js` and `v2/sw.js` to `v2.0.0-rc3` / `polyglot-v2-rc3`.
+- v2.0.0 PROMOTED TO ROOT:
+  - Tagged `v1.9.8` at `04255c2` and saved root `v1.html` as an instant
+    rollback copy (legacy `js/app.js` and `style.css` remain untouched).
+  - Promoted `v2/` → root (`index.html`, `manifest.json`, `sw.js`, `css/`,
+    `js/{main,dom,store,repo,version,types}.js`, `js/{components,services,views}/`).
+    Removed preview-only notice banner on root `js/main.js`.
+  - Replaced `v2/index.html` with a redirect to `../` and `v2/sw.js` with a
+    self-unregistering cache-cleanup worker for old `/v2/` installs.
+  - Bumped `js/version.js`, `js/config.js`, and `sw.js` to `v2.0.0` /
+    `polyglot-v2.0.0`. Updated `tools/` tests to point at root paths.

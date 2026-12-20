@@ -9,8 +9,8 @@ import { emptyState, hintRow } from "../components/empty-state.js";
 import { createCover } from "../components/avatar.js";
 import { updateSelection, setLibraryTab } from "../store.js";
 import { applyTint } from "../services/palette.js";
-import { chainInfo } from "../../../js/chat-tree.js";
-import { warn as logWarn } from "../../../js/diagnostics.js";
+import { chainInfo } from "../chat-tree.js";
+import { warn as logWarn } from "../diagnostics.js";
 
 function greeting(date = new Date()) {
   const h = date.getHours();

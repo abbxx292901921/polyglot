@@ -102,7 +102,7 @@ globalThis.document = {
 };
 globalThis.window = { requestAnimationFrame: (fn) => fn() };
 
-const { initDialogs, sheetPrompt, sheetConfirm, actionSheet, sheetPicker, toast } = await import("../v2/js/services/dialogs.js");
+const { initDialogs, sheetPrompt, sheetConfirm, actionSheet, sheetPicker, toast } = await import("../js/services/dialogs.js");
 initDialogs({ host, toast: toastRegion, status: statusRegion });
 
 let pass = 0;

@@ -12,8 +12,7 @@ import { initKeyboard } from "./services/keyboard.js";
 import { initPrivacy } from "./services/privacy.js";
 import { createPaletteService } from "./services/palette.js";
 import { createRouter } from "./services/router.js";
-import { registerSW, initNetworkStatus, maybeShowPreviewNotice } from "./services/sw-register.js";
-import { exportVaultFile } from "./services/vault-files.js";
+import { registerSW, initNetworkStatus } from "./services/sw-register.js";
 import { createGenerationService } from "./services/generation.js";
 import { initTabBar } from "./components/tabbar.js";
 import { mount as mountHome } from "./views/home.js";
@@ -23,7 +22,7 @@ import { mount as mountChat } from "./views/chat.js";
 import { mount as mountLibrary } from "./views/library.js";
 import { mount as mountSettings } from "./views/settings.js";
 import { mount as mountLab } from "./views/lab.js";
-import { info as logInfo, err as logErr } from "../../js/diagnostics.js";
+import { info as logInfo, err as logErr } from "./diagnostics.js";
 
 const VIEWS = {
   home: { mount: mountHome },
@@ -161,7 +160,7 @@ export const booted = (async () => {
     store.set((s) => ({ ...s, boot: { ready: true, error: null } }));
     marker.ready = true;
     marker.bootedAt = Date.now();
-    logInfo("E_UI_BOOT", `v2 preview ready (${V2_VERSION})`);
+    logInfo("E_UI_BOOT", `Polyglot ready (${V2_VERSION})`);
   } catch (e) {
     bootError = e;
     const msg = e?.message || "Could not open the library.";
@@ -179,19 +178,6 @@ export const booted = (async () => {
     } catch { /* noop */ }
     try {
       initNetworkStatus({ banner: byId("offline-banner") });
-    } catch { /* noop */ }
-    try {
-      maybeShowPreviewNotice({
-        banner: byId("preview-banner"),
-        onExport: async () => {
-          try {
-            await exportVaultFile(repo, { includeKeys: false });
-            dialogs.toast("Vault exported — API keys stripped", { kind: "success" });
-          } catch (e) {
-            dialogs.toast(`Export failed: ${e?.message || "unknown error"}`, { kind: "error" });
-          }
-        }
-      });
     } catch { /* noop */ }
 
     const onResume = () => {

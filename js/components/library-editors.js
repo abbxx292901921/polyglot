@@ -18,12 +18,12 @@ import {
   DEFAULT_PROMPTS,
   PROVIDER_PRESETS,
   PROMPT_TEMPLATES
-} from "../../../js/config.js";
-import { fetchModelCatalog, fetchReasoningModes } from "../../../js/api-client.js";
-import { mergeReasoning, modeValues, describeMode } from "../../../js/reasoning-modes.js";
-import { formatContext, formatPricePair } from "../../../js/model-catalog.js";
-import { isSillyTavernPreset, convertSillyTavernPreset } from "../../../js/st-preset.js";
-import { applyRules, compileRule, cleanFlags } from "../../../js/regex-engine.js";
+} from "../config.js";
+import { fetchModelCatalog, fetchReasoningModes } from "../api-client.js";
+import { mergeReasoning, modeValues, describeMode } from "../reasoning-modes.js";
+import { formatContext, formatPricePair } from "../model-catalog.js";
+import { isSillyTavernPreset, convertSillyTavernPreset } from "../st-preset.js";
+import { applyRules, compileRule, cleanFlags } from "../regex-engine.js";
 
 function scrub(msg, secret) {
   let out = String(msg || "Error");

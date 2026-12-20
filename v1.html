@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover" />
+  <title>Polyglot</title>
+  <meta name="description" content="Private, offline-first, local roleplay chat. Your data stays on your device." />
+  <meta name="theme-color" content="#0f1420" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Polyglot" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="btn-left" class="iconbtn" aria-label="Open library">&#9776;</button>
+      <img class="brand" src="./icons/icon.svg" alt="" width="24" height="24" />
+      <h1>Polyglot</h1>
+      <span id="ver" class="ver">v1.9.8</span>
+      <div class="spacer"></div>
+      <button id="btn-right" class="iconbtn" aria-label="Open settings">&#9881;</button>
+    </header>
+
+    <div id="update-banner" role="status">
+      <span>&#9889; Update detected.</span>
+      <button id="reload-btn" type="button">Tap to Reload</button>
+    </div>
+
+    <nav id="tabs" role="tablist" aria-label="Views">
+      <button data-view="home" role="tab" type="button">Home</button>
+      <button data-view="chars" role="tab" type="button">Characters</button>
+      <button data-view="chat" role="tab" type="button">Chat</button>
+      <button data-view="presets" role="tab" type="button">Presets</button>
+      <button data-view="books" role="tab" type="button">Books</button>
+      <button data-view="regex" role="tab" type="button">Regex</button>
+      <button data-view="stages" role="tab" type="button">Stages</button>
+      <button data-view="games" role="tab" type="button">Games</button>
+      <button data-view="forge" role="tab" type="button">Forge</button>
+    </nav>
+
+    <section id="views">
+      <div id="view-home" class="view" hidden>
+        <div class="wrap">
+          <h2>Recent Conversations</h2>
+          <div id="recent-grid" class="cards-grid"></div>
+          <div class="card wide">
+            <strong>Guides</strong>
+            <div class="vaultbtns">
+              <button id="btn-guide-char" class="btn secondary" type="button">New character</button>
+              <button id="btn-guide-preset" class="btn secondary" type="button">New preset</button>
+              <button id="btn-guide-book" class="btn secondary" type="button">Memory books</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="view-chars" class="view" hidden>
+        <div class="wrap">
+          <h2>Characters</h2>
+          <div class="toolbar">
+            <input id="chars-search" type="search" placeholder="Search by name…" autocomplete="off" />
+            <select id="chars-sort" aria-label="Sort characters">
+              <option value="modified">Last Modified</option>
+              <option value="name">Name A–Z</option>
+              <option value="favorites">Favorites first</option>
+            </select>
+            <button id="btn-chars-new" class="btn" type="button">+ New</button>
+            <label class="btn secondary" for="file-card" title="Select one or more PNG/JSON cards — several at once are saved directly">Import cards</label>
+          </div>
+          <h3>Favorites</h3>
+          <div id="chars-fav-list" class="list"></div>
+          <h3>All</h3>
+          <div id="chars-list" class="list"></div>
+        </div>
+      </div>
+      <div id="view-detail" class="view" hidden>
+        <div class="wrap">
+          <button id="detail-back" class="btn secondary" type="button">← Characters</button>
+          <div class="detail-head">
+            <img id="detail-avatar" class="av large" alt="" />
+            <span id="detail-av-initial" class="av large av-initial" hidden aria-hidden="true"></span>
+            <div>
+              <h2 id="detail-name">Character</h2>
+              <div id="detail-sub" class="status"></div>
+            </div>
+          </div>
+          <div class="vaultbtns">
+            <button id="btn-detail-new-chat" class="btn" type="button">+ New chat</button>
+            <button id="btn-detail-edit" class="btn secondary" type="button">Edit</button>
+          </div>
+          <h3>Chats with this character</h3>
+          <div id="detail-chat-list" class="list"></div>
+        </div>
+      </div>
+      <div id="view-presets" class="view" hidden>
+        <div class="wrap">
+          <h2>Presets</h2>
+          <p id="preset-combo" class="status" role="status"></p>
+          <h3>Providers (connections)</h3>
+          <div class="toolbar">
+            <button id="btn-provider-new" class="btn" type="button">+ New provider</button>
+            <button id="btn-openrouter" class="btn secondary" type="button" title="Add OpenRouter (https://openrouter.ai/api/v1) and its openrouter/auto model preset">+ OpenRouter</button>
+            <button id="btn-gemini" class="btn secondary" type="button" title="Add Google Gemini (generativelanguage.googleapis.com) and its gemini-3.8-flash model preset">+ Gemini</button>
+          </div>
+          <div id="provider-cards" class="list"></div>
+          <h3>Model presets (mix &amp; match)</h3>
+          <div class="toolbar">
+            <input id="preset-filter" type="search" placeholder="Filter…" autocomplete="off" />
+            <button id="btn-preset-new" class="btn" type="button">+ New</button>
+            <label class="btn secondary" for="file-preset-import" title="Import a Polyglot preset JSON or a SillyTavern prompt preset JSON">Import</label>
+            <input id="file-preset-import" type="file" accept="application/json,.json" hidden />
+          </div>
+          <p id="presets-status" class="status" role="status"></p>
+          <div id="preset-cards" class="list"></div>
+          <p class="status">Pick one provider + one model preset — chats use the combination. Tap a card to select it and open its editor (⚙ drawer). Import also accepts SillyTavern prompt presets: enabled blocks before chat history become the system prompt, blocks after it become the depth author's note, and samplers carry over.</p>
+        </div>
+      </div>
+      <div id="view-books" class="view" hidden>
+        <div class="wrap">
+          <h2>Memory — Books</h2>
+          <div class="toolbar">
+            <select id="books-char-filter" aria-label="Filter books by character"></select>
+            <button id="btn-book-new" class="btn" type="button">+ Create Book</button>
+            <label class="btn secondary" for="file-book-import">Import Book</label>
+            <input id="file-book-import" type="file" accept="application/json,.json" hidden />
+          </div>
+          <div id="book-list" class="list"></div>
+        </div>
+      </div>
+      <div id="view-regex" class="view" hidden>
+        <div class="wrap">
+          <h2>Regex Scripts</h2>
+          <div class="toolbar">
+            <button id="btn-regex-new" class="btn" type="button">+ New rule</button>
+            <label class="btn secondary" for="file-regex-import">Import</label>
+            <input id="file-regex-import" type="file" accept="application/json,.json" hidden />
+            <button id="btn-regex-export" class="btn secondary" type="button">Export</button>
+          </div>
+          <p class="status">Find/replace on prompts, display, or both — global or per-character. Stored history is never rewritten: prompt rules change what's sent, display rules change what's shown.</p>
+          <div id="regex-form" class="card wide" hidden>
+            <label class="field">Name<input id="rx-name" type="text" autocomplete="off" placeholder="Fix name spelling" /></label>
+            <div class="grid2">
+              <label class="field">Find (regex)<input id="rx-pattern" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Jon\b" /></label>
+              <label class="field">Flags (g i m s u y)<input id="rx-flags" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="g" /></label>
+            </div>
+            <label class="field">Replace ($1… groups, $$ for $)<input id="rx-replacement" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="John" /></label>
+            <div class="grid2">
+              <label class="field">Applies to
+                <select id="rx-place">
+                  <option value="both">Prompt + display</option>
+                  <option value="prompt">Prompt only</option>
+                  <option value="display">Display only</option>
+                </select>
+              </label>
+              <label class="field">Character<select id="rx-char"></select></label>
+            </div>
+            <label class="checkline"><input type="checkbox" id="rx-enabled" checked /> Enabled</label>
+            <div id="rx-status" class="status" role="status"></div>
+            <div class="vaultbtns">
+              <button id="btn-rx-save" class="btn" type="button">Save rule</button>
+              <button id="btn-rx-cancel" class="btn secondary" type="button">Cancel</button>
+            </div>
+          </div>
+          <div class="card wide">
+            <strong>Test drive</strong>
+            <label class="field">Try text<textarea id="rx-test-in" rows="2" placeholder="Type something the rules should rewrite…"></textarea></label>
+            <div class="toolbar">
+              <select id="rx-test-place" aria-label="Test path">
+                <option value="prompt">Prompt path</option>
+                <option value="display">Display path</option>
+              </select>
+              <button id="btn-rx-test" class="btn secondary" type="button">Run</button>
+            </div>
+            <div id="rx-test-out" class="status"></div>
+          </div>
+          <h3>Rules</h3>
+          <div id="regex-list" class="list"></div>
+        </div>
+      </div>
+      <div id="view-stages" class="view" hidden>
+        <div class="wrap">
+          <h2>Stages</h2>
+          <p id="stage-chat-label" class="status" role="status"></p>
+          <p class="status">Per-chat roleplay tools: Director brackets, world holder (/set, /party, /inv), deterministic /roll, chess-lite (say play chess, move A2 to A4). Toggles apply to the open chat, else global defaults.</p>
+          <div class="toolbar">
+            <button id="btn-stage-export" class="btn secondary" type="button">Export</button>
+          </div>
+          <div id="stage-list" class="list"></div>
+          <h3>Live preview</h3>
+          <div id="stage-preview"></div>
+        </div>
+      </div>
+      <div id="view-games" class="view" hidden>
+        <div class="wrap">
+          <h2>Games</h2>
+          <p id="game-chat-label" class="status" role="status"></p>
+          <p class="status">Minigames run inside this chat. The game owns the rules and the model is told the authoritative state, so it narrates the outcome instead of inventing numbers. Ask the Forge agent to build you one.</p>
+          <div class="toolbar">
+            <label class="btn secondary" for="file-game-import" title="Import a minigame HTML file">Import HTML</label>
+            <input id="file-game-import" type="file" accept=".html,.htm,text/html" hidden>
+            <button id="btn-game-export" class="btn secondary" type="button">Export HTML</button>
+            <button id="btn-game-new" class="btn secondary" type="button">New via Forge</button>
+          </div>
+          <div id="game-list" class="list"></div>
+        </div>
+      </div>
+      <div id="view-forge" class="view" hidden>
+        <div class="wrap">
+          <h2>Forge — Agent</h2>
+          <p class="status">An agent over your whole library: characters, chats, lorebooks, presets, personas, regex, stages, exports. It reads what it needs, works step by step, and proposes every change — nothing is applied until you tap Approve.</p>
+          <label class="field">Request<textarea id="forge-input" rows="3" placeholder="Create a gruff dwarven barkeep with a secret… / Which characters lack a scenario? / Start a new chat with Rin and set the scene at midnight / Export my vault"></textarea></label>
+          <div class="vaultbtns">
+            <button id="btn-forge-run" class="btn" type="button">Run agent</button>
+            <button id="btn-forge-stop" class="btn secondary" type="button" disabled>Stop</button>
+            <button id="btn-forge-draft" class="btn secondary" type="button">Offline draft</button>
+            <button id="btn-forge-polish" class="btn secondary" type="button">Polish current</button>
+          </div>
+          <h3>Proposals</h3>
+          <div id="forge-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="branchbar" hidden></div>
+    <div id="chat-area">
+      <div id="chat-bg" aria-hidden="true"></div>
+      <main id="chat" aria-live="polite">
+        <div class="empty" id="empty">
+          Polyglot is ready. Your chats stay on this device.
+          <small>Create or import a character from ☰ to start a conversation.</small>
+        </div>
+      </main>
+      <button id="chat-jump" type="button" hidden aria-label="Jump to latest">&#8595; Latest</button>
+    </div>
+
+    <section id="composer">
+      <button id="btn-imp" class="iconbtn" type="button" title="Write your next line as the AI (impersonate)" aria-label="Impersonate">&#127917;</button>
+      <textarea id="input" rows="1" placeholder="Message…" enterkeyhint="send"></textarea>
+      <button id="send" type="button" aria-label="Send">&#9650;</button>
+      <button id="stop" type="button" aria-label="Stop">Stop</button>
+    </section>
+  </div>
+
+  <nav id="drawer-left" class="drawer" aria-label="Library">
+    <header><h2>Characters &amp; Personas</h2><button class="iconbtn" data-close="drawer-left" aria-label="Close">&times;</button></header>
+    <div class="body">
+      <section class="sec">
+        <h3>Persona <button id="btn-new-persona" class="mini" type="button">+ New</button></h3>
+        <div id="persona-list" class="list"></div>
+      </section>
+      <section class="sec">
+        <h3>Characters <button id="btn-new-char" class="mini" type="button">+ New</button></h3>
+        <div id="char-list" class="list"></div>
+        <div class="vaultbtns">
+          <label class="btn secondary" for="file-card" title="Select one or more PNG/JSON cards — several at once are saved directly">Import card(s)</label>
+          <input id="file-card" type="file" accept=".png,.json,.webp,image/png,application/json,image/webp" multiple hidden />
+        </div>
+        <div id="card-status" class="status" role="status"></div>
+      </section>
+      <section class="sec">
+        <h3>Chats <button id="btn-new-chat" class="mini" type="button">+ New</button></h3>
+        <div id="chat-list" class="list"></div>
+        <div class="vaultbtns">
+          <button id="btn-export-chat" class="btn secondary" type="button">Export chat</button>
+          <label class="btn secondary" for="file-chat-import">Import chat</label>
+          <input id="file-chat-import" type="file" accept="application/json,.json" hidden />
+        </div>
+      </section>
+      <section class="sec">
+        <h3>Vault backup</h3>
+        <label class="checkline"><input type="checkbox" id="chk-keys" /> Include API keys in backup</label>
+        <div class="vaultbtns">
+          <button id="btn-export" class="btn" type="button">Export vault</button>
+          <label class="btn secondary" for="file-import">Import vault</label>
+          <input id="file-import" type="file" accept="application/json,.json" hidden />
+        </div>
+        <div id="vault-status" class="status" role="status"></div>
+      </section>
+    </div>
+  </nav>
+
+  <aside id="drawer-right" class="drawer right" aria-label="Settings">
+    <header><h2>Presets &amp; API</h2><button class="iconbtn" data-close="drawer-right" aria-label="Close">&times;</button></header>
+    <div class="body">
+      <section class="sec">
+        <h3>Active combo</h3>
+        <div id="active-combo" class="status" role="status"></div>
+      </section>
+      <section class="sec">
+        <h3>Provider (connection) <button id="btn-new-provider" class="mini" type="button">+ New</button> <button id="btn-openrouter-drawer" class="mini" type="button" title="Add the OpenRouter provider and its openrouter/auto model preset">+ OpenRouter</button> <button id="btn-gemini-drawer" class="mini" type="button" title="Add the Google Gemini provider and its gemini-3.8-flash model preset">+ Gemini</button></h3>
+        <div id="provider-list" class="list"></div>
+        <label class="field">Name<input id="prov-name" type="text" autocomplete="off" placeholder="Nvidia NIM" /></label>
+        <label class="field">Base URL<input id="prov-url" type="url" inputmode="url" autocomplete="off" placeholder="https://integrate.api.nvidia.com/v1" /></label>
+        <label class="field">API key<input id="prov-key" type="password" autocomplete="off" placeholder="nvapi-…" /></label>
+        <label class="checkline"><input type="checkbox" id="prov-proxy-use" /> Use reverse proxy</label>
+        <label class="field">Proxy URL<input id="prov-proxy-url" type="url" inputmode="url" autocomplete="off" placeholder="https://proxy.example.com" /></label>
+        <label class="field">Find a model<input id="prov-model-search" type="search" autocomplete="off" placeholder="Search ids or names — e.g. mistral, qwen, free" /></label>
+        <label class="field">Available models
+          <select id="prov-models" aria-label="Available models">
+            <option value="">Fetch models to list them here</option>
+          </select>
+        </label>
+        <div id="prov-model-meta" class="status" role="status"></div>
+        <div class="vaultbtns">
+          <button id="btn-fetch-models" class="btn secondary" type="button">Fetch models</button>
+          <button id="btn-use-model" class="btn secondary" type="button">Use in preset</button>
+          <button id="btn-test-conn" class="btn secondary" type="button">Test</button>
+        </div>
+        <div class="vaultbtns">
+          <button id="btn-save-provider" class="btn" type="button">Save provider</button>
+          <button id="btn-del-provider" class="btn secondary" type="button">Delete</button>
+        </div>
+        <div id="provider-status" class="status" role="status"></div>
+      </section>
+      <section class="sec">
+        <h3>Model preset <button id="btn-new-preset" class="mini" type="button">+ New</button></h3>
+        <div id="preset-list" class="list"></div>
+      </section>
+      <div class="ptabs" role="tablist" aria-label="Preset editor tabs">
+        <button data-ptab="general" type="button" class="active">General</button>
+        <button data-ptab="prompt" type="button">Prompt</button>
+        <button data-ptab="memory" type="button">Memory</button>
+        <button data-ptab="samplers" type="button">Samplers</button>
+        <button data-ptab="toggles" type="button">Toggles</button>
+      </div>
+      <section class="sec" data-ppane="general">
+        <h3>Model preset</h3>
+        <label class="field">Preset name<input id="conn-label" type="text" autocomplete="off" /></label>
+        <label class="field">Model<input id="conn-model" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="model-id — Fetch models from the provider above" list="model-choices" /></label>
+        <datalist id="model-choices"></datalist>
+        <label class="field">Thinking mode
+          <select id="conn-strategy">
+            <option value="off">off — no reasoning keys</option>
+            <option value="effort">effort — reasoning_effort (validated per model)</option>
+            <option value="budget">budget — reasoning_budget (Nemotron)</option>
+            <option value="kwargs">kwargs — chat_template_kwargs (Step/Nemotron)</option>
+            <option value="anthropic">anthropic — thinking budget</option>
+            <option value="custom">custom — raw JSON at body root</option>
+          </select>
+        </label>
+        <div class="grid2">
+          <label class="field">Level / kwargs mode
+            <select id="conn-effort" aria-label="Thinking level">
+              <option value="">auto (model default)</option>
+            </select>
+          </label>
+          <label class="field">Budget<input id="conn-budget" type="number" min="-1" step="256" /></label>
+        </div>
+        <label class="field">Kwargs / custom JSON<input id="conn-kwargs" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder='{"enable_thinking": true}' /></label>
+        <label class="field">Agentic format
+          <select id="conn-agentic">
+            <option value="auto">auto (strict models only)</option>
+            <option value="on">on — always normalize roles</option>
+            <option value="off">off — never normalize</option>
+          </select>
+        </label>
+        <div class="vaultbtns">
+          <button id="btn-fetch-modes" class="btn secondary" type="button">Fetch thinking modes</button>
+        </div>
+        <div id="reasoning-status" class="status" role="status"></div>
+        <div class="grid2">
+          <label class="field">Max tokens<input id="sam-max" type="number" step="1" /></label>
+          <label class="field">Context limit<input id="sam-ctx" type="number" step="512" /></label>
+        </div>
+      </section>
+      <section class="sec" data-ppane="samplers" hidden>
+        <h3>Samplers</h3>
+        <div class="grid2">
+          <label class="field">Temp<input id="sam-temp" type="number" step="0.05" /></label>
+          <label class="field">Top P<input id="sam-topp" type="number" step="0.05" /></label>
+          <label class="field">Top K<input id="sam-topk" type="number" step="1" /></label>
+          <label class="field">Min P<input id="sam-minp" type="number" step="0.01" /></label>
+          <label class="field">Freq penalty<input id="sam-freq" type="number" step="0.05" /></label>
+          <label class="field">Presence<input id="sam-pres" type="number" step="0.05" /></label>
+        </div>
+        <label class="field">Stop sequences (one per line)<textarea id="sam-stop" rows="2"></textarea></label>
+        <div id="sampler-capabilities" class="status" role="status"></div>
+      </section>
+      <section class="sec" data-ppane="prompt" hidden>
+        <h3>Prompts</h3>
+        <div class="grid2">
+          <label class="field">Prompt library<select id="pr-template" aria-label="Prompt template"></select></label>
+          <div class="field">Apply template<button id="btn-pr-apply" class="btn secondary" type="button">Use template</button></div>
+        </div>
+        <p id="pr-template-blurb" class="status"></p>
+        <label class="field">System prompt<textarea id="pr-system" rows="4"></textarea></label>
+        <label class="field">Reasoning style (always-thinking models)
+          <select id="pr-soften">
+            <option value="">off — no directive</option>
+            <option value="brief">brief — keep internal reasoning short</option>
+            <option value="terse">terse — barely deliberate, reply fast</option>
+          </select>
+        </label>
+        <label class="field">Jailbreak / system follow-up<textarea id="pr-jailbreak" rows="3"></textarea></label>
+        <label class="checkline"><input type="checkbox" id="pr-prefill-use" /> Assistant prefill</label>
+        <label class="field">Prefill text<input id="pr-prefill-text" type="text" /></label>
+      </section>
+      <section class="sec" data-ppane="memory" hidden>
+        <h3>Memory</h3>
+        <label class="field">Author's note (depth inject)<textarea id="pr-note" rows="2"></textarea></label>
+        <label class="field">Note depth<input id="pr-depth" type="number" min="0" step="1" /></label>
+        <p class="status">Lorebooks live under Books. Character books auto-attach to that character's chats.</p>
+      </section>
+      <section class="sec" data-ppane="toggles" hidden>
+        <h3>Toggles</h3>
+        <label class="checkline"><input type="checkbox" id="tg-stream" checked /> Stream response as generated</label>
+        <label class="checkline"><input type="checkbox" id="tg-thought" checked /> Show Thought Trace</label>
+        <label class="checkline"><input type="checkbox" id="tg-haptic" checked /> Haptics (Android vibrate)</label>
+        <label class="checkline"><input type="checkbox" id="tg-motion" checked /> Animations (graph dash flow &amp; radar)</label>
+      </section>
+      <section class="sec">
+        <h3>Theme &amp; text colors</h3>
+        <label class="field">Theme preset
+          <select id="theme-preset">
+            <option value="polyglot">Polyglot Dark</option>
+            <option value="agnai">Agnai Brown</option>
+            <option value="amoled">AMOLED</option>
+            <option value="light">Paper Light</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <div class="grid2">
+          <label class="field">Background<input id="th-bg" type="color" /></label>
+          <label class="field">Panel<input id="th-panel" type="color" /></label>
+          <label class="field">Text<input id="th-ink" type="color" /></label>
+          <label class="field">Accent<input id="th-accent" type="color" /></label>
+          <label class="field">*action* color<input id="th-action" type="color" /></label>
+          <label class="field">"quote" color<input id="th-dialogue" type="color" /></label>
+        </div>
+        <p class="status">Preview: *she smiles* "Hello there" and normal chat text.</p>
+        <div class="msg assistant"><div class="msgbody"><p><em class="action">*she smiles*</em> <span class="dialogue">"Hello there"</span> normal chat text</p></div></div>
+      </section>
+      <section class="sec">
+        <h3>Chat appearance</h3>
+        <label class="field">Character avatar in chat
+          <select id="avatar-mode">
+            <option value="header">Next to each message</option>
+            <option value="background">As chat background</option>
+            <option value="both">Message + background</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <p class="status">The background uses the character card image, blurred behind the transcript.</p>
+      </section>
+      <div class="vaultbtns">
+        <button id="btn-save-preset" class="btn" type="button">Save preset</button>
+        <button id="btn-del-preset" class="btn secondary" type="button">Delete</button>
+      </div>
+      <div id="preset-status" class="status" role="status"></div>
+      <section class="sec">
+        <h3>Diagnostics</h3>
+        <div id="diag-log" class="diag" aria-live="polite">No events yet.</div>
+        <div class="vaultbtns">
+          <button id="btn-diag-copy" class="btn secondary" type="button">Copy report</button>
+          <button id="btn-diag-export" class="btn secondary" type="button">Export log</button>
+          <button id="btn-diag-clear" class="btn secondary" type="button">Clear</button>
+        </div>
+        <div id="diag-status" class="status" role="status"></div>
+      </section>
+    </div>
+  </aside>
+
+  <div id="backdrop"></div>
+
+  <div id="char-modal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-label="Character editor">
+      <header><h2 id="ch-title">Character</h2><button class="iconbtn" id="btn-ch-close" aria-label="Close">&times;</button></header>
+      <div class="mbody">
+        <div class="avrow">
+          <img id="ch-avatar" class="av" alt="Avatar preview" />
+          <label class="btn secondary" for="ch-avatar-file">Set image</label>
+          <label class="btn secondary" for="file-card" title="Import a PNG character card (chara/ccv3 embed) or JSON">Import PNG</label>
+          <input id="ch-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        </div>
+        <label class="field">Name<input id="ch-name" type="text" autocomplete="off" /></label>
+        <label class="field">Description<textarea id="ch-desc" rows="3"></textarea></label>
+        <label class="field">Personality<textarea id="ch-pers" rows="2"></textarea></label>
+        <label class="field">Scenario<textarea id="ch-scen" rows="2"></textarea></label>
+        <label class="field">First message<textarea id="ch-first" rows="2"></textarea></label>
+        <label class="field">Example messages<textarea id="ch-example" rows="3"></textarea></label>
+        <label class="field">System prompt (sent as instructions)<textarea id="ch-sys" rows="2"></textarea></label>
+        <h3>Alternate openings</h3>
+        <div id="ch-alts-list" class="list"></div>
+        <button id="btn-ch-alt-add" class="btn secondary" type="button">Add alternate</button>
+        <h3>Lorebook entries</h3>
+        <div id="ch-lore-list" class="list"></div>
+        <div class="grid2">
+          <label class="field">Keys (comma separated)<input id="ch-lore-keys" type="text" autocomplete="off" /></label>
+          <label class="field">Content<textarea id="ch-lore-content" rows="2"></textarea></label>
+        </div>
+        <button id="btn-ch-lore-add" class="btn secondary" type="button">Add entry</button>
+        <div class="vaultbtns">
+          <button id="btn-ch-save" class="btn" type="button">Save character</button>
+        </div>
+        <div id="char-status" class="status" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="persona-modal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-label="Edit persona">
+      <header><h2 id="persona-title">Persona</h2><button class="iconbtn" id="btn-persona-close" aria-label="Close">&times;</button></header>
+      <div class="mbody">
+        <label class="field">Name<input id="pe-name" type="text" autocomplete="off" /></label>
+        <label class="field">Description — who you are (sent to the AI with every prompt)<textarea id="pe-desc" rows="4"></textarea></label>
+        <div id="persona-status" class="status" role="status"></div>
+        <button id="btn-persona-save" class="btn" type="button">Save persona</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="graph-modal" class="modal" hidden>
+    <div class="sheet graph-sheet" role="dialog" aria-label="Chat graph">
+      <header><h2>Chat Graph</h2><button class="iconbtn" id="btn-graph-close" aria-label="Close">&times;</button></header>
+      <div class="graph-hint">Tap a node to load that path - the branch you came from stays in the tree. Drag to pan, pinch or scroll to zoom, zoom in for labels.</div>
+      <div class="graph-legend">
+        <span><i class="lg lg-user"></i>You</span>
+        <span><i class="lg lg-ai"></i>Character</span>
+        <span><i class="lg lg-fork"></i>Fork</span>
+        <span><i class="lg lg-live"></i>Live path</span>
+      </div>
+      <div id="graph-preview" class="graph-preview" hidden></div>
+      <div id="graph-view" class="graph-view" tabindex="0" aria-label="Message tree"></div>
+      <footer class="graph-bar">
+        <button id="btn-graph-collapse" class="btn secondary" type="button">Collapse</button>
+        <button id="btn-graph-reset" class="btn secondary" type="button">Reset</button>
+        <button id="btn-graph-rotate" class="btn secondary" type="button">Rotate</button>
+        <button id="btn-graph-fork" class="btn secondary" type="button">Fork</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="starter-modal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-label="Choose opening message">
+      <header><h2 id="starter-title">Openings</h2><button class="iconbtn" id="btn-starter-close" aria-label="Close">&times;</button></header>
+      <div class="mbody">
+        <div id="starter-list" class="list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="book-modal" class="modal" hidden>    <div class="sheet" role="dialog" aria-label="Memory book editor">
+      <header><h2 id="bk-title">Memory book</h2><button class="iconbtn" id="btn-bk-close" aria-label="Close">&times;</button></header>
+      <div class="mbody">
+        <label class="field">Book name<input id="bk-name" type="text" autocomplete="off" /></label>
+        <label class="field">Linked character<select id="bk-char"></select></label>
+        <h3>Entries</h3>
+        <div id="bk-entry-list" class="list"></div>
+        <div class="grid2">
+          <label class="field">Keys (comma separated)<input id="bk-keys" type="text" autocomplete="off" /></label>
+          <label class="field">Content<textarea id="bk-content" rows="2"></textarea></label>
+        </div>
+        <div class="vaultbtns">
+          <button id="btn-bk-entry-add" class="btn secondary" type="button">Add entry</button>
+        </div>
+        <div class="vaultbtns">
+          <button id="btn-bk-save" class="btn" type="button">Save book</button>
+        </div>
+        <div id="book-status" class="status" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

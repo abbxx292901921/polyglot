@@ -18,7 +18,7 @@ const {
   buildDirectorBlock,
   saveWorldSnapshot,
   getWorldState
-} = await import("../v2/js/services/story-brain.js");
+} = await import("../js/services/story-brain.js");
 
 let pass = 0;
 let fail = 0;

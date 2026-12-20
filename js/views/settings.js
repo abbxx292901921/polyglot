@@ -12,8 +12,8 @@ import { hintRow } from "../components/empty-state.js";
 import {
   STORAGE, setPrivacyShield, setSolid, updateSelection, updateToggles
 } from "../store.js";
-import * as diagnostics from "../../../js/diagnostics.js";
-import { warn as logWarn } from "../../../js/diagnostics.js";
+import * as diagnostics from "../diagnostics.js";
+import { warn as logWarn } from "../diagnostics.js";
 import {
   VAULT_ACCEPT, exportVaultFile, readVaultFile, readLastExport, formatStamp,
   formatBytes, vaultSummary, todayStamp

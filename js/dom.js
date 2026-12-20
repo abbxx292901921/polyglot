@@ -1,7 +1,7 @@
 // Tiny DOM helpers. Build nodes with textContent; rendered model/card HTML
 // goes through rich-render.js only (see components/message.js setRichText).
 
-import { frameOnce } from "../../js/rich-render.js";
+import { frameOnce } from "./rich-render.js";
 
 export { frameOnce };
 

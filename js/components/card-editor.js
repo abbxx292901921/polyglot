@@ -6,7 +6,7 @@
 
 import { el, icon, clear } from "../dom.js";
 import { segmented } from "./segmented.js";
-import { fileToAvatarDataURL } from "../../../js/png-parser.js";
+import { fileToAvatarDataURL } from "../png-parser.js";
 
 export function openCardEditor({ character = null, repo, dialogs } = {}) {
   return new Promise((resolve) => {

@@ -11,7 +11,7 @@ import { emptyState, hintRow } from "../components/empty-state.js";
 import { openCardEditor } from "../components/card-editor.js";
 import { openPersonaSheet } from "../components/persona-sheet.js";
 import { CARD_ACCEPT, importCharacterFiles } from "../services/card-import.js";
-import { warn as logWarn } from "../../../js/diagnostics.js";
+import { warn as logWarn } from "../diagnostics.js";
 
 const SORT_OPTIONS = [
   { value: "recent", label: "Recent" },
