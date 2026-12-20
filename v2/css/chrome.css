@@ -168,9 +168,11 @@
   white-space: nowrap;
 }
 
-/* Keyboard / composer focus: tab bar slides away instead of shrinking layout. */
+/* Keyboard / composer focus / active chat: tab bar slides away so the
+   composer owns the bottom of the screen cleanly (iMessage-style). */
 html.kb-open .tabbar,
-html.composer-focus .tabbar {
+html.composer-focus .tabbar,
+html.in-active-chat .tabbar {
   transform: translate(-50%, calc(100% + var(--safe-bottom) + 34px));
   opacity: 0;
   pointer-events: none;

@@ -42,6 +42,10 @@ export function initTabBar({ store, router, root = document.getElementById("tabb
     root.classList.toggle("hidden", hidden);
     const activeIndex = TAB_ITEMS.findIndex((item) => item.id === tab);
     root.style.setProperty("--tab-index", String(Math.max(0, activeIndex)));
+    if (tab !== "chat") {
+      document.documentElement?.classList?.remove?.("in-active-chat");
+      document.documentElement?.classList?.remove?.("composer-focus");
+    }
     for (const item of TAB_ITEMS) {
       const btn = buttons.get(item.id);
       const active = !hidden && item.id === tab;

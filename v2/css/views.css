@@ -1776,16 +1776,26 @@ html.shielded .toast-region {
 }
 
 .branch-bar {
+  position: absolute;
+  top: calc(var(--safe-top) + 58px);
+  left: 0;
+  right: 0;
+  z-index: 7;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  min-height: 42px;
+  padding: 6px max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
   font-size: 12px;
-  background: var(--surface-2, var(--panel));
-  border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
+  background: var(--glass-bg-strong, var(--panel));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border, var(--line));
   overflow-x: auto;
   scrollbar-width: none;
+}
+#chat-pane.has-branch-bar .chat-scroll {
+  padding-top: calc(var(--safe-top) + 114px);
 }
 .branch-bar[hidden] { display: none; }
 .branch-bar::-webkit-scrollbar { display: none; }
@@ -1835,10 +1845,29 @@ html.shielded .toast-region {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  min-width: 44px;
+  min-width: 40px;
   width: auto;
-  padding: 0 9px;
+  padding: 0 8px;
+}
+@media (max-width: 480px) {
+  .meter-btn {
+    width: 40px;
+    padding: 0;
+  }
+  .meter-label {
+    display: none;
+  }
+  .world-pulse {
+    max-width: 96px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .chat-head-back {
+    width: 38px;
+    min-width: 38px;
+  }
 }
 .meter-svg {
   width: 20px;
@@ -2342,6 +2371,13 @@ html.calm .pending-dot { animation: none; }
   overflow: hidden;
   text-overflow: ellipsis;
   text-transform: capitalize;
+}
+@media (max-width: 480px) {
+  .world-pulse {
+    max-width: 96px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
 }
 
 .sb-card {

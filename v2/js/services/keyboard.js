@@ -8,7 +8,16 @@ import { frameOnce } from "../dom.js";
 export function initKeyboard({ root = document.documentElement } = {}) {
   const vv = typeof window !== "undefined" ? window.visualViewport : null;
   let offset = 0;
-  let composing = 0;
+  let focusTimer = 0;
+
+  const syncFocus = () => {
+    let focused = false;
+    try {
+      const active = document.activeElement;
+      focused = !!(active && typeof active.closest === "function" && active.closest(".composer"));
+    } catch { focused = false; }
+    root.classList.toggle("composer-focus", focused);
+  };
 
   const apply = () => {
     if (!vv) return;
@@ -23,19 +32,13 @@ export function initKeyboard({ root = document.documentElement } = {}) {
   const schedule = frameOnce(apply);
 
   const onResize = () => schedule();
-  const onFocusIn = (e) => {
-    const t = e?.target;
-    if (t && typeof t.closest === "function" && t.closest(".composer")) {
-      composing++;
-      if (composing === 1) root.classList.add("composer-focus");
-    }
+  const onFocusIn = () => {
+    if (focusTimer) { clearTimeout(focusTimer); focusTimer = 0; }
+    syncFocus();
   };
-  const onFocusOut = (e) => {
-    const t = e?.target;
-    if (t && typeof t.closest === "function" && t.closest(".composer")) {
-      composing = Math.max(0, composing - 1);
-      if (!composing) root.classList.remove("composer-focus");
-    }
+  const onFocusOut = () => {
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(() => { focusTimer = 0; syncFocus(); }, 0);
   };
 
   try {
@@ -52,7 +55,9 @@ export function initKeyboard({ root = document.documentElement } = {}) {
   return {
     refresh: apply,
     offset: () => offset,
+    clearFocus() { root.classList.remove("composer-focus"); },
     dispose() {
+      if (focusTimer) { clearTimeout(focusTimer); focusTimer = 0; }
       try {
         vv?.removeEventListener("resize", onResize);
         vv?.removeEventListener("scroll", onResize);

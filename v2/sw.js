@@ -8,7 +8,7 @@
      stages.js, supervisor.js or game-frame.js (they are cut from v2).
    Keep CACHE in sync with v2/js/version.js (checked by tools/v2-guards.test.mjs). */
 
-const CACHE = "polyglot-v2-rc2";
+const CACHE = "polyglot-v2-rc3";
 const SCOPE = self.registration.scope;
 const V2_PATH = new URL("./", SCOPE).pathname;
 

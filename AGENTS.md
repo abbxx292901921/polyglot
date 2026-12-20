@@ -580,3 +580,20 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
     precached `story-brain.js` and `story-drawer.js`. Zero DB schema bump.
   - **Verified:** `story-brain.test.mjs` (16/16), `key-leak.test.mjs` (5/5),
     `v2-boot.test.mjs` (17/17), `v2-guards.test.mjs` (742/742).
+- v2.0.0-rc3 — Pre-migration mobile polish & fixes:
+  - **Tab bar / composer overlap fix (iMessage-style):** active chats now set
+    `html.in-active-chat` (cleared on leaving Chat tab or entering chooser) so
+    the floating 4-tab pill slides cleanly away and the composer owns the
+    bottom of the screen; added a crisp `‹` back button to the chat header.
+  - **Branch bar positioning:** `.branch-bar` is now `position: absolute` below
+    the chat header (`top: calc(var(--safe-top) + 58px)`, glass backdrop) with
+    `#chat-pane.has-branch-bar .chat-scroll` adding matching top padding.
+  - **Narrow-phone header breathing room:** compact ring-only context meter
+    and tighter World Pulse pill under `480px`.
+  - **Hardened `keyboard.js`:** tracks `document.activeElement?.closest(".composer")`
+    (with microtask/0ms blur deferral) instead of an increment/decrement counter,
+    clearing cleanly on tab switch.
+  - **Story Brain portability:** `exportChatWorld` / `importChatWorld` in
+    `story-brain.js`, wired into `chat-io.js` per-chat JSON export/import with
+    full `byMsg` ID remapping (backward-compatible with v1).
+  - Bumped `v2/js/version.js` and `v2/sw.js` to `v2.0.0-rc3` / `polyglot-v2-rc3`.

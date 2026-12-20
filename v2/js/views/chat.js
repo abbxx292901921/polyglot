@@ -771,6 +771,15 @@ export function mount(root, ctx) {
     );
     const actions = el("div", { class: "chat-head-actions" });
     if (chat) {
+      header.appendChild(el("button", {
+        class: "icon-btn glass chat-head-back",
+        type: "button",
+        "aria-label": "Back to Home",
+        onclick: () => {
+          document.documentElement?.classList?.remove?.("in-active-chat");
+          router.go("home");
+        }
+      }, icon("chevron-left")));
       actions.append(
         worldPulse.el,
         meter.el,
@@ -802,15 +811,18 @@ export function mount(root, ctx) {
     clear(branchBar);
     if (!state?.chat || !state.rows?.length) {
       branchBar.hidden = true;
+      root.classList.remove("has-branch-bar");
       return;
     }
     const sibs = branchSiblings(state.rows, state.info.leafId);
     const hidden = state.info.hidden || 0;
     if (!hidden && !sibs) {
       branchBar.hidden = true;
+      root.classList.remove("has-branch-bar");
       return;
     }
     branchBar.hidden = false;
+    root.classList.add("has-branch-bar");
     if (hidden > 0) {
       branchBar.appendChild(el("span", {
         class: "branch-pill",
@@ -928,6 +940,8 @@ export function mount(root, ctx) {
   }
 
   function paintChooser(state) {
+    document.documentElement?.classList?.remove?.("in-active-chat");
+    root.classList.remove("has-branch-bar");
     paintHeader({ chat: null, character: null });
     branchBar.hidden = true;
     scroll.classList.add("is-empty");
@@ -1026,6 +1040,8 @@ export function mount(root, ctx) {
     const persona = personaFor(state.chat, state.tables, sel.personaId);
     state.persona = persona;
     const character = state.character || { id: state.chat.character_id, name: state.chat.title || "Chat" };
+    const inChatTab = store.get().nav.tab === "chat" && !store.get().nav.settingsOpen;
+    document.documentElement?.classList?.toggle?.("in-active-chat", inChatTab);
 
     scroll.classList.remove("is-empty");
     paintHeader({ chat: state.chat, character: state.character });
@@ -1214,10 +1230,15 @@ export function mount(root, ctx) {
   const unsubStore = store.subscribe(() => {
     const desired = store.get().selection.chatId;
     const loaded = current?.chat?.id ?? null;
+    const nav = store.get().nav;
+    const inActiveChat = nav.tab === "chat" && !nav.settingsOpen && !!current?.chat;
+    document.documentElement?.classList?.toggle?.("in-active-chat", inActiveChat);
     if (current && desired !== loaded) load();
     else if (current) paint();
     else load();
   }, (s) => [
+    s.nav.tab,
+    s.nav.settingsOpen,
     s.selection.chatId,
     s.selection.personaId,
     s.selection.characterId,
@@ -1240,6 +1261,8 @@ export function mount(root, ctx) {
     unsubGen();
     unsubRepo();
     unsubStore();
+    document.documentElement?.classList?.remove?.("in-active-chat");
+    root.classList.remove("has-branch-bar");
     clearLivePlaceholder();
     branchBar.remove();
     if (stopWatch) { stopWatch(); stopWatch = null; }

@@ -6,6 +6,7 @@
 import { downloadText } from "../dom.js";
 import { MAX_CHAT_BYTES } from "../repo.js";
 import { todayStamp } from "./vault-files.js";
+import { exportChatWorld, importChatWorld } from "./story-brain.js";
 
 function slug(name) {
   return String(name || "chat")
@@ -54,7 +55,8 @@ export async function exportChatFile(repo, chatId) {
       swipe_group_id: m.swipe_group_id ?? null,
       swipe_active: m.swipe_active ? 1 : 0,
       timestamp: m.timestamp || Date.now()
-    }))
+    })),
+    world: exportChatWorld(chatId)
   };
   const filename = `polyglot-chat-${slug(character?.name || chat.title)}-${todayStamp()}.json`;
   const ok = downloadText(filename, JSON.stringify(payload, null, 2), "application/json");
@@ -160,6 +162,9 @@ export async function importChatData(repo, data, { fallbackCharacterId = null, p
     active_leaf_id: newLeaf,
     updated_at: Date.now()
   });
+  if (data.world) {
+    importChatWorld(chatId, data.world, idMap);
+  }
 
   return { chatId, characterId, createdCharacter, count: importedCount, title: chatTitle };
 }

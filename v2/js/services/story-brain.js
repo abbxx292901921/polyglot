@@ -403,3 +403,36 @@ export function saveWorldSnapshot(chatId, msgId, state) {
   bucket.base = cloned;
   writeAll(all);
 }
+
+// Export/import helpers so per-chat JSON exports carry Story Brain state &
+// branch snapshots seamlessly across phones (zero v1 incompatibility).
+export function exportChatWorld(chatId) {
+  if (chatId == null) return null;
+  const all = readAll();
+  const bucket = all[String(chatId)];
+  if (!bucket || typeof bucket !== "object") return null;
+  return {
+    base: cloneState(bucket.base || createInitialWorldState()),
+    byMsg: Object.fromEntries(
+      Object.entries(bucket.byMsg || {}).map(([k, v]) => [k, cloneState(v)])
+    )
+  };
+}
+
+export function importChatWorld(chatId, worldData, idMap = new Map()) {
+  if (chatId == null || !worldData || typeof worldData !== "object") return;
+  const all = readAll();
+  const bucket = ensureBucket(all, chatId);
+  if (worldData.base && typeof worldData.base === "object") {
+    bucket.base = cloneState(worldData.base);
+  }
+  if (worldData.byMsg && typeof worldData.byMsg === "object") {
+    const remapped = {};
+    for (const [oldKey, snap] of Object.entries(worldData.byMsg)) {
+      const mapped = idMap.get(Number(oldKey)) ?? idMap.get(oldKey);
+      if (mapped != null) remapped[String(mapped)] = cloneState(snap);
+    }
+    bucket.byMsg = remapped;
+  }
+  writeAll(all);
+}
