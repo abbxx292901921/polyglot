@@ -1,0 +1,175 @@
+/* Design tokens for Polyglot v2 "Afterglow".
+   Theme colors (--bg, --bg2, --panel, --ink, --muted, --line, --accent,
+   --action, --dialogue) and derived tokens (--accent-ink, --bubble-user,
+   --bubble-ai, --accent-soft, --code-bg, --diag-bg, --danger, --chat-scrim-a,
+   --chat-scrim-b) are written inline on <html> by js/services/theme.js.
+   The defaults below are Polyglot Dark so the shell paints before JS boots. */
+
+:root {
+  --bg: #05060c;
+  --bg2: #0a0c18;
+  --panel: #121526;
+  --ink: #f2f4fb;
+  --muted: #9ea6c4;
+  --line: #252b47;
+  --accent: #a78bfa;
+  --action: #a8b4d0;
+  --dialogue: #ffbe64;
+
+  --accent-ink: #070810;
+  --bubble-user: #2b2350;
+  --bubble-ai: #101322;
+  --accent-soft: #1d1838;
+  --code-bg: rgba(0, 0, 0, 0.42);
+  --diag-bg: #030408;
+  --danger: #fb7185;
+  --chat-scrim-a: rgba(5, 6, 12, 0.48);
+  --chat-scrim-b: rgba(5, 6, 12, 0.78);
+
+  /* Semantic accents */
+  --sem-thought: #67e8f9;
+  --sem-good: #34d399;
+  --sem-warn: #fbbf24;
+  --sem-danger: #fb7185;
+
+  /* Character tint (decorative only; set via style.setProperty by palette.js) */
+  --tint-a: #a78bfa;
+  --tint-b: #f59e0b;
+
+  /* Typography */
+  --font-ui: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-base: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.375rem;
+  --t-xl: 1.75rem;
+  --t-2xl: 2.125rem;
+
+  /* Spacing + radii */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+  --r-bubble: 20px;
+  --r-tail: 6px;
+
+  /* Motion: one spring family, 120/180/260/320ms */
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+  --dur-4: 320ms;
+
+  /* Safe areas + layout */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tabbar-h: 62px;
+  --tabbar-gap: 12px;
+  --kb-offset: 0px;
+  --vvh: 100dvh;
+
+  /* Liquid glass surfaces (Solid toggle overrides the last block) */
+  --glass-bg: color-mix(in srgb, var(--panel) 68%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--panel) 90%, transparent);
+  --glass-border: color-mix(in srgb, var(--ink) 12%, var(--line));
+  --glass-blur: blur(22px) saturate(1.7);
+  --scrim: color-mix(in srgb, var(--bg) 54%, rgba(0, 0, 0, 0.42));
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 20px rgba(0, 0, 0, 0.22);
+  --shadow-glass: 0 12px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 42%, transparent);
+
+  color-scheme: dark;
+}
+
+/* Paper Light needs lighter chrome shadows so glass stays airy. */
+:root[data-theme="light"] {
+  --glass-bg: color-mix(in srgb, var(--panel) 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--panel) 94%, transparent);
+  --scrim: color-mix(in srgb, var(--bg) 46%, rgba(30, 24, 16, 0.36));
+  --shadow-1: 0 1px 2px rgba(40, 32, 20, 0.08), 0 6px 20px rgba(40, 32, 20, 0.1);
+  --shadow-glass: 0 12px 34px rgba(40, 32, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(40, 32, 20, 0.06);
+  color-scheme: light;
+}
+
+/* Solid surfaces: remove blur and make glass opaque (same layout). */
+html.solid {
+  --glass-bg: var(--panel);
+  --glass-bg-strong: var(--panel);
+  --glass-border: var(--line);
+  --glass-blur: none;
+  --scrim: color-mix(in srgb, var(--bg) 72%, rgba(0, 0, 0, 0.5));
+}
+
+/* Calm motion: zero durations so nothing animates. */
+html.calm {
+  --dur-1: 1ms;
+  --dur-2: 1ms;
+  --dur-3: 1ms;
+  --dur-4: 1ms;
+}
+
+/* Utility + accessibility primitives that must exist before layout CSS. */
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-sm {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-lg {
+  width: 28px;
+  height: 28px;
+}
+
+.muted {
+  color: var(--muted);
+}

@@ -1,0 +1,357 @@
+/* base.css — reset, app frame, safe areas, scrollbars, focus, typography,
+   reduced-motion handling, view layout primitives. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--t-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+/* Subtle themed scrollbars for internal scrollers. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 34%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 30%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* App frame: fixed to the layout viewport; the document never scrolls. */
+.app {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+}
+
+.views {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+.view-root,
+.view-pushed,
+.view-lab {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.view-root {
+  padding: 0 var(--safe-right) calc(var(--tabbar-h) + var(--safe-bottom) + 38px) var(--safe-left);
+}
+
+.view-pushed,
+.view-lab {
+  padding: 0 var(--safe-right) calc(var(--safe-bottom) + 28px) var(--safe-left);
+  background: var(--bg);
+}
+
+.view.is-active:focus {
+  outline: none;
+}
+
+/* Shared width constraint for view content. */
+.view-narrow {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Glass surface used only on fixed chrome + sheets. */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Section label / helper typography. */
+.section-label {
+  padding: 20px 6px 8px;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section-note {
+  padding: 8px 8px 0;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.tag-accent {
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+}
+
+.tag-danger {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+/* Calm motion + reduced motion: stop all transitions/animations. */
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--spring);
+}
+
+html.calm::view-transition-old(root),
+html.calm::view-transition-new(root),
+html.calm::view-transition-group(*) {
+  animation: none !important;
+}
+
+/* --- Obsidian Starlight: character-tinted nebula + pure CSS twinkling stars --- */
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Soft nebula glow behind the entire app, subtly tinted by --tint-a / --tint-b. */
+body::before {
+  background:
+    radial-gradient(62% 48% at 14% 8%, color-mix(in srgb, var(--tint-a) 22%, transparent), transparent 68%),
+    radial-gradient(56% 46% at 88% 18%, color-mix(in srgb, var(--tint-b) 16%, transparent), transparent 70%),
+    radial-gradient(70% 42% at 52% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%);
+  opacity: 0.9;
+  transition: opacity 420ms ease;
+}
+
+:root[data-theme="light"] body::before,
+:root[data-theme="light"] body::after {
+  opacity: 0;
+}
+
+/* Multi-layer crisp starfield (no images, no canvas, CSP-safe). */
+body::after {
+  opacity: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 8% 14%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 38%, rgba(210, 224, 255, 0.72) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 34% 9%, rgba(255, 232, 198, 0.82) 50%, transparent 100%),
+    radial-gradient(1px 1px at 47% 27%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 63% 12%, rgba(205, 190, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 78% 24%, rgba(255, 255, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 91% 11%, rgba(255, 225, 180, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 14% 62%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 29% 76%, rgba(190, 225, 255, 0.72) 50%, transparent 100%),
+    radial-gradient(1px 1px at 44% 58%, rgba(255, 255, 255, 0.48) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 59% 84%, rgba(255, 228, 200, 0.68) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 73% 66%, rgba(255, 255, 255, 0.62) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 87% 52%, rgba(210, 195, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1px 1px at 95% 88%, rgba(255, 255, 255, 0.58) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 4% 89%, rgba(190, 240, 230, 0.62) 50%, transparent 100%),
+    radial-gradient(1px 1px at 53% 44%, rgba(255, 255, 255, 0.52) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 69% 39%, rgba(255, 205, 220, 0.64) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 19% 93%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(2px 2px at 81% 78%, rgba(255, 255, 255, 0.76) 45%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 39% 91%, rgba(200, 210, 255, 0.6) 50%, transparent 100%);
+  background-size: 100% 100%;
+  transition: opacity 420ms ease;
+}
+
+:root[data-stars="on"] body::after {
+  opacity: 0.72;
+  animation: pg-twinkle 7.5s ease-in-out infinite alternate;
+}
+
+html.calm body::after,
+html.solid body::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none !important; }
+}
+
+@keyframes pg-twinkle {
+  0% { opacity: 0.48; transform: scale(1); }
+  50% { opacity: 0.82; }
+  100% { opacity: 0.58; transform: scale(1.015); }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* Atmosphere moods set on #chat-pane[data-mood] from the Story Brain. */
+#chat-pane[data-mood="rain"] .chat-bg {
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(56, 114, 185, 0.22), transparent 72%),
+    radial-gradient(60% 50% at 85% 90%, rgba(30, 64, 110, 0.2), transparent 75%);
+}
+#chat-pane[data-mood="dawn"] .chat-bg {
+  background:
+    radial-gradient(70% 55% at 20% 0%, rgba(251, 146, 60, 0.22), transparent 72%),
+    radial-gradient(65% 50% at 80% 95%, rgba(192, 132, 252, 0.2), transparent 75%);
+}
+#chat-pane[data-mood="warm"] .chat-bg {
+  background:
+    radial-gradient(70% 55% at 50% 10%, rgba(245, 158, 11, 0.18), transparent 72%),
+    radial-gradient(60% 50% at 15% 85%, rgba(244, 114, 182, 0.14), transparent 75%);
+}
+#chat-pane[data-mood="tension"] .chat-bg {
+  background:
+    radial-gradient(75% 55% at 50% 0%, rgba(225, 29, 72, 0.2), transparent 72%),
+    radial-gradient(60% 50% at 85% 95%, rgba(124, 58, 237, 0.18), transparent 75%);
+}
+#chat-pane[data-mood="quiet"] .chat-bg {
+  background:
+    radial-gradient(68% 55% at 30% 12%, rgba(99, 102, 241, 0.16), transparent 72%),
+    radial-gradient(60% 50% at 75% 88%, rgba(45, 212, 191, 0.12), transparent 75%);
+}

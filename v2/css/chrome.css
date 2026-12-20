@@ -1,0 +1,600 @@
+/* chrome.css — banners, floating tab bar + lens, collapsible page headers,
+   segmented control, chat chrome (header, backdrop, composer dock), keyboard
+   states, privacy shield. Blur lives only on these fixed chrome surfaces. */
+
+/* ---------- Banners ---------- */
+
+.banners {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 10px) 0 calc(var(--safe-left) + 10px);
+  pointer-events: none;
+}
+
+.banner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+  max-width: 620px;
+  padding: 8px 10px 8px 14px;
+  border-radius: var(--r-lg);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  line-height: 1.4;
+}
+
+.banner-preview {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+
+.banner-update {
+  justify-content: space-between;
+}
+
+.banner-error {
+  border-color: color-mix(in srgb, var(--danger) 48%, var(--line));
+}
+
+.banner-offline {
+  border-color: color-mix(in srgb, var(--action) 42%, var(--line));
+}
+
+.banner-text {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+.banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  transition: transform var(--dur-1) var(--spring), opacity var(--dur-2);
+}
+
+.banner-btn:active {
+  transform: scale(0.96);
+}
+
+.banner-btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+/* ---------- Floating tab bar ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + var(--tabbar-gap));
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(62px, 78px));
+  align-items: center;
+  height: var(--tabbar-h);
+  padding: 5px;
+  border-radius: var(--r-pill);
+  transform: translateX(-50%);
+  transition: transform var(--dur-3) var(--spring), opacity var(--dur-2) ease;
+}
+
+.tab-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 4);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+  transition: transform var(--dur-3) var(--spring);
+  pointer-events: none;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 52px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  transition: transform var(--dur-1) var(--spring), color var(--dur-2) ease;
+}
+
+.tab:active {
+  transform: scale(0.94);
+}
+
+.tab.active {
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+
+.tab.active .tab-icon .icon {
+  stroke-width: 2.15;
+}
+
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+}
+
+.tab-icon .icon {
+  width: 23px;
+  height: 23px;
+}
+
+.tab-label {
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Keyboard / composer focus: tab bar slides away instead of shrinking layout. */
+html.kb-open .tabbar,
+html.composer-focus .tabbar {
+  transform: translate(-50%, calc(100% + var(--safe-bottom) + 34px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Page headers ---------- */
+
+.page-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: calc(var(--safe-top) + 10px) max(16px, var(--safe-right)) 10px max(16px, var(--safe-left));
+  border-bottom: 1px solid transparent;
+}
+
+.page-head-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.page-head-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.large-title {
+  font-size: clamp(1.9rem, 8.4vw, 2.125rem);
+  padding-top: 2px;
+}
+
+.compact-title {
+  font-size: var(--t-md);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-eyebrow {
+  margin-bottom: 2px;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Large root headers become compact glass bars once the view scrolls. */
+.page-head-large {
+  padding-top: calc(var(--safe-top) + 14px);
+  padding-bottom: 6px;
+}
+
+.page-head-large .large-title {
+  transition: opacity var(--dur-2) ease;
+}
+
+.page-head-large.is-scrolled {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom-color: var(--glass-border);
+  padding-top: calc(var(--safe-top) + 4px);
+  padding-bottom: 6px;
+}
+
+.page-head-large.is-scrolled .large-title {
+  font-size: var(--t-md);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.page-head-large.is-scrolled .page-eyebrow {
+  display: none;
+}
+
+/* Pushed / compact pages (Detail, Settings, Lab, Chat) are glass from the start. */
+.page-head-compact {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom-color: var(--glass-border);
+  padding-top: calc(var(--safe-top) + 6px);
+  padding-bottom: 8px;
+}
+
+.page-head-compact .page-title {
+  font-size: var(--t-md);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-head-compact .page-eyebrow {
+  text-align: center;
+  margin-bottom: 0;
+  font-size: 0.66rem;
+}
+
+.head-back {
+  flex: none;
+}
+
+.head-spacer {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+/* ---------- Segmented control ---------- */
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg2) 84%, transparent);
+  border: 1px solid var(--line);
+}
+
+.seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--seg-count, 2));
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transform: translateX(calc(var(--seg-index, 0) * 100%));
+  transition: transform var(--dur-3) var(--spring);
+  pointer-events: none;
+}
+
+.seg {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 650;
+  white-space: nowrap;
+  transition: color var(--dur-2) ease;
+}
+
+.seg[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.seg-badge {
+  font-size: var(--t-xs);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* ---------- Chat pane chrome ---------- */
+
+.view-chat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 62% at 8% 0%, color-mix(in srgb, var(--tint-a) 24%, transparent), transparent 62%),
+    radial-gradient(110% 58% at 96% 100%, color-mix(in srgb, var(--tint-b) 18%, transparent), transparent 64%),
+    var(--bg);
+}
+
+.chat-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity var(--dur-4) ease;
+  pointer-events: none;
+}
+
+.chat-bg.has-image {
+  opacity: 1;
+}
+
+.chat-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 55% at 14% 6%, color-mix(in srgb, var(--tint-a) 20%, transparent), transparent 64%),
+    radial-gradient(90% 55% at 88% 96%, color-mix(in srgb, var(--tint-b) 16%, transparent), transparent 66%),
+    linear-gradient(180deg, var(--chat-scrim-a), var(--chat-scrim-b));
+}
+
+.chat-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--safe-top) + 58px);
+  padding: calc(var(--safe-top) + 6px) max(8px, var(--safe-right)) 6px max(8px, var(--safe-left));
+  border-radius: 0 0 22px 22px;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+.chat-head-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 8px 2px 4px;
+  border-radius: var(--r-md);
+  text-align: left;
+}
+
+.chat-head-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.chat-head-name {
+  font-weight: 750;
+  font-size: var(--t-base);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-head-sub {
+  font-size: var(--t-xs);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.chat-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + 74px) max(12px, var(--safe-right)) calc(var(--dock-h, 104px) + 26px) max(12px, var(--safe-left));
+}
+
+.chat-scroll.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--safe-top) + 70px);
+  padding-bottom: calc(var(--safe-bottom) + 80px);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.chat .msg + .msg {
+  margin-top: -6px;
+}
+
+.chat-jump {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--dock-h, 104px) + 10px);
+  z-index: 9;
+  transform: translateX(-50%);
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+
+html.kb-open .chat-jump {
+  bottom: calc(var(--kb-offset) + var(--dock-h, 104px) + 10px);
+}
+
+/* ---------- Composer dock ---------- */
+
+.composer-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 6px max(10px, var(--safe-right)) calc(var(--safe-bottom) + 8px) max(10px, var(--safe-left));
+  pointer-events: none;
+  transition: bottom var(--dur-2) var(--spring);
+}
+
+.composer-dock > * {
+  pointer-events: auto;
+}
+
+html.kb-open .composer-dock {
+  bottom: var(--kb-offset, 0px);
+  padding-bottom: 8px;
+}
+
+html.kb-open .chat-scroll {
+  padding-bottom: calc(var(--dock-h, 104px) + var(--kb-offset, 0px) + 26px);
+}
+
+/* ---------- Privacy shield ---------- */
+
+.privacy-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.2);
+  backdrop-filter: blur(26px) saturate(1.2);
+  opacity: 0;
+  transition: opacity var(--dur-2) ease;
+}
+
+html.solid .privacy-shield {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.privacy-shield.show {
+  opacity: 1;
+}
+
+.shield-mark {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 14px 42px color-mix(in srgb, var(--accent) 34%, rgba(0, 0, 0, 0.4));
+}
+
+.shield-mark .icon {
+  width: 40px;
+  height: 40px;
+  stroke-width: 2;
+}
+
+.shield-title {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.shield-sub {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}

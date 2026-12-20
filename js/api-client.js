@@ -359,7 +359,7 @@ function headersFor(stream, apiKey) {
 // accumulated {content, reasoning}. Throws on HTTP errors or abort.
 // Accepts split shapes: {provider, preset} (v1.5+) or legacy {connection}.
 // Legacy {connection:{...model}} still works: it is merged as the fallback.
-export async function sendChat({ provider, preset, connection, samplers, messages, signal, onContent, onReasoning, onNote }) {
+export async function sendChat({ provider, preset, connection, samplers, messages, signal, onContent, onReasoning, onNote, onResponse }) {
   const effConn = { ...(provider || {}), ...(connection || {}) };
   const effSamplers = samplers ?? preset?.samplers ?? {};
   const effPreset = {
@@ -392,6 +392,17 @@ export async function sendChat({ provider, preset, connection, samplers, message
   } catch (e) {
     if (e?.name === "AbortError") throw e;
     throw new Error(offlineHint(hostOf(url)) + ` (${e?.message || "fetch failed"})`);
+  }
+  if (onResponse) {
+    try {
+      onResponse({
+        status: res.status,
+        ok: !!res.ok,
+        contentType: String(res.headers?.get?.("content-type") || ""),
+        stream: !!body.stream,
+        host: hostOf(url)
+      });
+    } catch { /* diagnostics hook never breaks send */ }
   }
 
   // Some models/relays refuse SSE outright. A 400/422 on a streaming send is

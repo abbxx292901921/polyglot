@@ -4,7 +4,12 @@
    - API calls (cross-origin or /chat/completions, /v1/, /messages): never cached.
 */
 
-const CACHE = "polyglot-v1.9.7";
+const CACHE = "polyglot-v1.9.8";
+// The v2 preview lives under ./v2/ with its own service worker and cache.
+// This worker must never cache or answer requests for that prefix: caching
+// its navigation HTML as ./index.html would overwrite the v1 offline shell.
+const ROOT_PATH = new URL("./", self.registration.scope).pathname;
+const V2_PATH = new URL("./v2/", self.registration.scope).pathname;
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,6 +27,7 @@ const ASSETS = [
   "./js/png-parser.js",
   "./js/diagnostics.js",
   "./js/regex-engine.js",
+  "./js/rich-render.js",
   "./js/stages.js",
   "./js/supervisor.js",
   "./js/minigames.js",
@@ -82,17 +88,25 @@ self.addEventListener("fetch", (event) => {
 
   // Never cache cross-origin API traffic or any AI endpoint.
   if (url.origin !== self.location.origin || isApiRequest(url)) return;
+  // Leave the v2 preview scope entirely to the network / v2's own worker.
+  if (url.pathname.startsWith(V2_PATH)) return;
 
   // Navigations: network first for instant updates, cache fallback offline.
   if (req.mode === "navigate") {
+    // Only the root shell may be stored under ./index.html. Other same-origin
+    // navigations go to the network untouched.
+    const isAppShell = url.pathname === ROOT_PATH;
     event.respondWith(
       (async () => {
         try {
           const res = await withTimeout(fetch(req), 2500);
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put("./index.html", copy)).catch(() => {});
+          if (isAppShell) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put("./index.html", copy)).catch(() => {});
+          }
           return res;
         } catch {
+          if (!isAppShell) return Response.error();
           const hit = await caches.match("./index.html");
           return hit || caches.match("./");
         }

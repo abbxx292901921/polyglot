@@ -482,3 +482,101 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
   had already fired (fast local loads) the service worker never registered;
   it now starts immediately when `document.readyState === "complete"`.
   No DB migration; version/cache v1.9.7.
+- v1.9.8 + v2 M0 (uncommitted, ready for iPhone review at `/polyglot/v2/?lab=1`):
+  - Root v1.9.8 SW scope guard: `sw.js` now guards `V2_PATH` (`./v2/`) so v1
+    never caches or answers v2 preview requests, and only stores `./index.html`
+    for `ROOT_PATH` navigations. Also added `./js/rich-render.js` to root
+    `sw.js` `ASSETS` (imported by `js/app.js`, prevents offline breakage).
+    Version/cache bumped to `v1.9.8` / `polyglot-v1.9.8` across `js/config.js`,
+    `sw.js`, and `index.html`.
+  - Shared core extracted (v1 tests stay green): `js/rich-render.js`
+    (`tools/rich-render.test.mjs`) and `js/chat-tree.js`
+    (`tools/chat-tree.test.mjs`).
+  - `v2/` experimental preview scaffold (`v2.0.0-m0`, cache `polyglot-v2-m0`,
+    plan in `docs/V2_PLAN.md`): strict CSP `v2/index.html`, `manifest.json`,
+    scoped `v2/sw.js`, 5 CSS files, `store.js`, `repo.js` (per-domain cache,
+    BroadcastChannel sync, vault preflight/rollback), `router.js`, `services/`,
+    `components/`, and views (`home`, `chars`, `detail`, `chat` shell,
+    `library`, `settings`, `lab`). Same `PolyglotDB` v5; Forge/Stages/Games
+    cut from v2 UI (never imported or precached). Send/generation lands in M1,
+    full character/card editors in M2, full draft editors in M3.
+  - Added v2 test suites:
+    - `node tools/v2-boot.test.mjs` (17 passed — synchronous pre-IDB wiring,
+      async hydration, default seeds, zero errors/rejections/native dialogs).
+    - `node tools/v2-guards.test.mjs` (560 passed — exact CSP, zero inline
+      styles/scripts/native dialogs/eval, single `innerHTML` sink in
+      `v2/js/components/message.js`, `fetch` allowlist, balanced block comments,
+      import graph resolves, `v2/sw.js` precache parity, no excluded modules,
+      `localStorage` key allowlist, v1.9.8 SW guard + `rich-render.js` precache).
+  - Test run verified: all 14 `tools/*.test.mjs` suites pass (incl.
+    `boot.test.mjs`, `stream-equiv.test.mjs`, `rich-render.test.mjs`,
+    `chat-tree.test.mjs`, `v2-boot.test.mjs`, `v2-guards.test.mjs`).
+- v2.0.0-rc1 — M1 through M4 complete, M5 promotion prepped (uncommitted;
+  v1.9.8 remains untouched at `/` until iPhone sign-off):
+  - **Core tweak:** `js/api-client.js` `sendChat` gained an optional
+    `onResponse({ status, ok, contentType, stream, host })` diagnostics hook
+    (never exposes headers or API keys).
+  - **M1 (Chat daily driver):** `v2/js/services/context.js` (faithful
+    prompt-engine + regex + lore + auto-title + `estimateUsage` breakdown),
+    `v2/js/services/generation.js` (single AbortController engine: send,
+    regenerate, retryFromUser, continue, impersonate, stop, offline echo,
+    pending 700ms/30s timer, key scrubbing), `v2/js/components/context-meter.js`,
+    `v2/js/components/graph-sheet.js` (interactive SVG branch graph with
+    collapse/rotate/pan/pinch/jump/fork), and full `v2/js/views/chat.js`
+    (`createLiveRenderer` + `frameOnce` streaming, thought chip, inline edit,
+    delete repair, copy, swipe variants pager + touch gesture, long-press +
+    `⋯` action sheet, long-chat 60-row chunking, branch bar, starter picker,
+    error+Retry, per-chat export/import).
+  - **M2 (Characters, Personas, Import):** `v2/js/services/card-import.js`
+    (single/multi PNG/JSON cards, conflict handling, auto-lorebook),
+    `v2/js/services/chat-io.js` (v1-compatible per-chat export/import),
+    `v2/js/components/card-editor.js` (avatar 512px resize, fields, alternate
+    greetings, inline lore), `v2/js/components/persona-sheet.js` (full CRUD +
+    default star + switcher), wired into `chars.js`, `detail.js`, and `chat.js`.
+  - **M3 (Library & Settings):** `v2/js/components/library-editors.js`
+    (draft-based Provider editor with key show/hide, proxy, Test connection,
+    Fetch models metadata picker, one-tap OpenRouter/Gemini; 5-tab Preset
+    editor with dirty dot, thinking modes + Fetch modes, Prompt templates,
+    SillyTavern/JSON import; full Memory Book editor + JSON I/O; Regex editor +
+    live prompt/display Test drive), wired into `library.js`. `settings.js`
+    gained per-chat JSON import alongside vault export/import, storage
+    persist/estimate, and Forget all API keys.
+  - **M4 (Hardening, CSS, SW, Tests):** added M1–M4 CSS to `v2/css/views.css`
+    (93.2 KB raw / 18.7 KB gzip; `v2/js/` 436.7 KB raw / 127.2 KB gzip incl.
+    `lab.js`). Bumped `v2/js/version.js` and `v2/sw.js` to `v2.0.0-rc1` /
+    `polyglot-v2-rc1` with all new `v2/` and shared `../js/` modules precached
+    (still zero `stages.js`/`supervisor.js`/`game-frame.js`).
+  - **New automated tests (all 20/20 `tools/*.test.mjs` suites passing):**
+    - `context-golden.test.mjs` (20/20)
+    - `payload-parity.test.mjs` (10/10)
+    - `dialogs.test.mjs` (10/10)
+    - `v2-store-repo.test.mjs` (12/12)
+    - `palette.test.mjs` (6/6)
+    - `key-leak.test.mjs` (5/5)
+    - `v2-boot.test.mjs` (17/17)
+    - `v2-guards.test.mjs` (710/710)
+  - **M5 prep:** see `docs/M5_PROMOTION.md` for the iPhone verification matrix
+    and root-promotion checklist.
+- v2.0.0-rc2 — Obsidian Starlight visual overhaul + Story Brain engine:
+  - **Starlight default theme + extra OLED palettes** (`v2/css/tokens.css`,
+    `v2/css/base.css`, `v2/js/services/theme.js`, `v2/js/components/theme-picker.js`):
+    new obsidian black default (`#05060c`, `#a78bfa` violet, `#ffbe64` amber
+    dialogue), plus **Ember Dusk** and **Biolume** palettes. Pure CSS
+    twinkling starfield + character-tinted nebula wash (paused in Calm/Solid/
+    reduced-motion, hidden in Paper Light), mood-reactive `#chat-pane[data-mood]`
+    lighting, and gradient send button.
+  - **Story Brain (behind-the-scenes narrative engine)**
+    (`v2/js/services/story-brain.js`, `v2/js/components/story-drawer.js`):
+    genre-agnostic world state tracking Location/Time/Weather/Mood, physically
+    present cast, canonical facts with `knownBy` knowledge boundaries,
+    continuity objects, open threads (dormant turn counters), off-screen SVG
+    clocks, pacing rhythm (`establish/build/escalate/turn/breathe`), and local
+    anti-cliché craft analysis. Parses/strips hidden `<world>` JSON deltas in
+    `generation.js` (and hides pending tags during streaming) and snapshots
+    state per message ID for branch-synced rewind. Header shows a single
+    minimal World Pulse pill opening the inspector drawer.
+  - **Storage/SW:** added `STORAGE.world` (`polyglot.v2.world`), bumped
+    `v2/js/version.js` and `v2/sw.js` to `v2.0.0-rc2` / `polyglot-v2-rc2`,
+    precached `story-brain.js` and `story-drawer.js`. Zero DB schema bump.
+  - **Verified:** `story-brain.test.mjs` (16/16), `key-leak.test.mjs` (5/5),
+    `v2-boot.test.mjs` (17/17), `v2-guards.test.mjs` (742/742).
