@@ -23,9 +23,15 @@ Gives [Google AI Studio](https://aistudio.google.com/) Polyglot's **Obsidian Sta
 2. Create a new style and import/paste `polyglot-aistudio.user.css`.
 3. Save and reload Google AI Studio.
 
-## Option C — iPhone Safari
+## Option C — iPhone Safari (Stay / Userscripts) — Full UI + floating pill
 
-Install **Stay** or **Userscripts** from the App Store, add `polyglot-aistudio.user.css` (CSS-only) targeting `https://aistudio.google.com/*`, and reload AI Studio in Safari.
+1. Install **Userscripts** (free) or **Stay** from the App Store and enable it in **Settings → Apps → Safari → Extensions**.
+2. Add **`polyglot-aistudio.user.js`** (NOT `.user.css` — Safari Userscripts/Stay expect `// ==UserScript==` format with `@match`!).
+   - You can also install it directly from the raw GitHub URL once pushed:
+     `https://raw.githubusercontent.com/abbxx292901921/polyglot/main/extras/aistudio-polyglot/polyglot-aistudio.user.js`
+3. Open/refresh AI Studio in Safari — you get the **full** theme, starfield, Zen mode, and floating **✦ Polyglot** pill!
+
+*(Works identically in **Tampermonkey** and **Violentmonkey** on desktop too!)*
 
 ---
 
