@@ -1,43 +1,31 @@
-# Polyglot UI for Google AI Studio
+# Polyglot Studio — Companion UI & Library for Google AI Studio
 
-Gives [Google AI Studio](https://aistudio.google.com/) Polyglot's **Obsidian Starlight** look:
-- Pure obsidian black (`#05060c`) + twinkling CSS starfield + subtle nebula glow
-- Three accent themes: **Starlight (Violet)**, **Ember (Rose/Gold)**, **Biolume (Emerald)**
-- **Zen mode** toggle to hide sidebars for distraction-free writing
-- Centered Polyglot-style glass message cards & floating glass prompt composer
-- Safe amber `"dialogue"` and lavender `*action*` highlights inside model replies (never touches editors, code blocks, or copyable inputs)
-- Zero permissions, zero network calls, zero tracking
+Turns [Google AI Studio](https://aistudio.google.com/) into a full **Polyglot-inspired story workspace** (zero permissions, zero network calls, zero tracking — everything stays privately in `localStorage` on your device):
+
+- **Look:** Obsidian Starlight black OLED (`#05060c`), twinkling CSS starfield, nebula wash, **Violet / Ember / Biolume** themes, **Zen mode** (hides sidebars), centered glass cards, floating glass composer, safe amber `"dialogue"` & lavender `*action*` highlights.
+- **Character Vault (Chars tab):** import V2/V3 **`.png` & `.json` character cards** (`tEXt` / `zTXt` / `iTXt`), hold/edit/delete multiple characters, copy opening messages, and apply any character straight into AI Studio.
+- **Custom Prompts, Persona & Lore (Prompts tab):** built-in RP templates (`Cinematic RP`, `Literary Novel`, `Quick Banter`) + create/edit/delete your own custom prompts, set your `{{user}}` persona, and pin **Lore / World Notes** that always ride along. Live token count (`~sys tok`) in the header!
+- **One-tap Apply / Copy System Instructions:** resolves `{{char}}` and `{{user}}` macros automatically, tries to fill AI Studio's System Instructions box directly, and always copies to your clipboard as a rock-solid fallback.
+- **Chat Import / Export & Backup (Chat tab):** load Polyglot **AI Studio JSON** or **chat exports** for one-tap System + History copy, export visible AI Studio turns to `.md`, and back up/restore your entire AI Studio Polyglot library as JSON.
 
 ---
 
-## Option A — Chrome / Brave / Edge (Full UI + floating `✦ Polyglot` toggle pill)
+## Option A — Chrome / Brave / Edge (Unpacked Extension)
 
 1. Open `brave://extensions` (or `chrome://extensions` / `edge://extensions`).
 2. Turn on **Developer mode** (top-right).
-3. Click **Load unpacked** and select this folder: `extras/aistudio-polyglot`.
-4. Open https://aistudio.google.com/ — click the floating **✦ Polyglot** pill in the bottom-left to toggle **Zen mode**, **Starfield**, **Quote/action colors**, or switch themes!
+3. Click **Load unpacked** and select `C:\AI Projects\Aigoonstic\extras\aistudio-polyglot`.
+4. Open/refresh https://aistudio.google.com/ and click **✦ Polyglot** (bottom-left).
 
-## Option B — Stylus (CSS-only, desktop browsers)
+## Option B — iPhone Safari (`Userscripts` / `Stay`) or Desktop (`Tampermonkey` / `Violentmonkey`)
 
-1. Install the **Stylus** extension.
-2. Create a new style and import/paste `polyglot-aistudio.user.css`.
-3. Save and reload Google AI Studio.
+Install **`polyglot-aistudio.user.js`** (NOT `.user.css` — Userscripts apps require `// ==UserScript==` format):
+- Local file: `C:\AI Projects\Aigoonstic\extras\aistudio-polyglot\polyglot-aistudio.user.js`
+- Raw GitHub URL (if repo is public):
+  `https://raw.githubusercontent.com/abbxx292901921/polyglot/main/extras/aistudio-polyglot/polyglot-aistudio.user.js`
 
-## Option C — iPhone Safari (Stay / Userscripts) — Full UI + floating pill
+You get the **exact same** full drawer, Character Vault, Prompts, Personas, Chat tools, themes, and Zen mode on iPhone Safari too!
 
-1. Install **Userscripts** (free) or **Stay** from the App Store and enable it in **Settings → Apps → Safari → Extensions**.
-2. Add **`polyglot-aistudio.user.js`** (NOT `.user.css` — Safari Userscripts/Stay expect `// ==UserScript==` format with `@match`!).
-   - You can also install it directly from the raw GitHub URL once pushed:
-     `https://raw.githubusercontent.com/abbxx292901921/polyglot/main/extras/aistudio-polyglot/polyglot-aistudio.user.js`
-3. Open/refresh AI Studio in Safari — you get the **full** theme, starfield, Zen mode, and floating **✦ Polyglot** pill!
+## Option C — Stylus (CSS-only visual skin)
 
-*(Works identically in **Tampermonkey** and **Violentmonkey** on desktop too!)*
-
----
-
-## Pairing with Polyglot's Context Visualizer
-
-1. Inside any Polyglot chat, tap **`⋯` → Inspect prompt & export** (or tap the Context Meter ring → **Inspect prompt**).
-2. Switch to the **AI Studio** tab.
-3. Tap **Copy System Instructions** and paste it directly into AI Studio's *System Instructions* box.
-4. Optionally copy or download the **Google AI Studio JSON** (`systemInstruction` + `contents` + `generationConfig`) or **Full Prompt (Readable Text)** to continue a scene seamlessly.
+Paste `polyglot-aistudio.user.css` into **Stylus** on desktop (theme/stars/layout only — no JS drawer).

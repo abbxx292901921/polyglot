@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Polyglot for Google AI Studio",
-  "version": "1.0.0",
-  "description": "Transforms Google AI Studio with Polyglot's Obsidian Starlight theme, twinkling starfield, Zen mode, and amber/lavender dialogue & action highlights.",
+  "version": "1.1.0",
+  "description": "Transforms Google AI Studio into a Polyglot story studio: Obsidian Starlight theme, Character Vault, Custom Prompts, Personas, Lore Notes, Chat Import/Export, Zen mode & dialogue/action highlights.",
   "content_scripts": [
     {
       "matches": ["https://aistudio.google.com/*"],

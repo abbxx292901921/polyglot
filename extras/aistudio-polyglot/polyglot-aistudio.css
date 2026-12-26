@@ -361,3 +361,216 @@ button[type="submit"][aria-label*="Run" i] {
     border-radius: 18px !important;
   }
 }
+
+/* ---------- Full Polyglot Companion Drawer (Characters / Prompts / Chat) ---------- */
+
+#pg-ais-drawer {
+  position: fixed;
+  left: 14px;
+  bottom: 58px;
+  width: min(410px, calc(100vw - 28px));
+  max-height: min(76vh, 660px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 34%, var(--pg-line));
+  background: rgba(8, 10, 20, 0.94);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  backdrop-filter: blur(26px) saturate(1.6);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+  color: var(--pg-ink);
+  z-index: 2147483601;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+
+#pg-ais-drawer[hidden] {
+  display: none !important;
+}
+
+.pg-dr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pg-dr-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pg-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-dr-sub {
+  font-size: 11px;
+  color: var(--pg-muted);
+  font-weight: 600;
+}
+
+.pg-dr-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--pg-line);
+}
+
+.pg-dr-tab {
+  min-height: 30px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--pg-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-dr-tab.is-on {
+  background: color-mix(in srgb, var(--pg-accent) 24%, transparent);
+  color: var(--pg-ink);
+}
+
+.pg-dr-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+  flex: 1 1 auto;
+}
+
+.pg-dr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--pg-line);
+}
+
+.pg-dr-card.is-active {
+  border-color: color-mix(in srgb, var(--pg-accent) 65%, var(--pg-line));
+  background: color-mix(in srgb, var(--pg-accent) 10%, rgba(255, 255, 255, 0.02));
+}
+
+.pg-dr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pg-dr-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pg-ink);
+}
+
+.pg-dr-hint {
+  font-size: 11.5px;
+  color: var(--pg-muted);
+  line-height: 1.4;
+}
+
+.pg-dr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--pg-accent) 20%, transparent);
+  color: var(--pg-accent);
+}
+
+.pg-dr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--pg-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--pg-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-dr-btn.primary {
+  background: linear-gradient(135deg, var(--pg-accent), color-mix(in srgb, var(--pg-accent-2) 55%, var(--pg-accent)));
+  border-color: transparent;
+  color: #070810;
+}
+
+.pg-dr-btn.danger {
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.38);
+}
+
+.pg-dr-input,
+.pg-dr-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid var(--pg-line);
+  background: rgba(4, 6, 14, 0.78);
+  color: var(--pg-ink);
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.pg-dr-textarea {
+  min-height: 68px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.pg-dr-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pg-line);
+}
+
+.pg-dr-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 2147483605;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(12, 14, 28, 0.94);
+  border: 1px solid var(--pg-accent);
+  color: var(--pg-ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-sans-serif, -apple-system, system-ui, sans-serif;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  #pg-ais-drawer {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: 112px;
+    max-height: 70vh;
+  }
+}
