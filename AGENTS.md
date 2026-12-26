@@ -627,3 +627,11 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
     & lavender action highlights) over Google AI Studio.
   - Bumped `js/version.js`, `js/config.js`, and `sw.js` to `v2.0.1` /
     `polyglot-v2.0.1` (precaches `context-visualizer.js`).
+- v2.0.2 — Tucked Story Brain away & defaulted it off:
+  - Removed the `World Pulse` pill from the chat header so chats stay clean
+    and roomy.
+  - Moved **Story Brain (optional)** into `⋯` Chat Actions and defaulted
+    `createInitialWorldState()` to `enabled: false` (zero `<world>` tag or
+    director prompt overhead unless explicitly toggled on).
+  - Bumped `js/version.js`, `js/config.js`, and `sw.js` to `v2.0.2` /
+    `polyglot-v2.0.2`.

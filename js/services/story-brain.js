@@ -26,9 +26,9 @@ const COMMON_CRUTCHES = [
   "for a long moment", "unspoken"
 ];
 
-export function createInitialWorldState({ location = "", time = "", weather = "", mood = "quiet", cast = [] } = {}) {
+export function createInitialWorldState({ enabled = false, location = "", time = "", weather = "", mood = "quiet", cast = [] } = {}) {
   return {
-    enabled: true,
+    enabled: !!enabled,
     turn: 0,
     tension: 25, // 0..100 — drives pacing rhythm
     phase: "establish",
@@ -54,7 +54,7 @@ export function createInitialWorldState({ location = "", time = "", weather = ""
 
 function cloneState(s) {
   return {
-    enabled: s?.enabled !== false,
+    enabled: s?.enabled === true,
     turn: Number(s?.turn) || 0,
     tension: Math.max(0, Math.min(100, Number(s?.tension) || 0)),
     phase: PACING_PHASES.includes(s?.phase) ? s.phase : "establish",

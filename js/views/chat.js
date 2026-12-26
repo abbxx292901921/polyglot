@@ -17,7 +17,7 @@ import { createContextMeter, showContextBreakdown } from "../components/context-
 import { openContextVisualizer } from "../components/context-visualizer.js";
 import { openGraphSheet } from "../components/graph-sheet.js";
 import { openPersonaSheet } from "../components/persona-sheet.js";
-import { createWorldPulse, openStoryDrawer } from "../components/story-drawer.js";
+import { openStoryDrawer } from "../components/story-drawer.js";
 import { getWorldState } from "../services/story-brain.js";
 import { createGenerationService } from "../services/generation.js";
 import { exportChatFile, readChatFile, importChatData } from "../services/chat-io.js";
@@ -115,10 +115,6 @@ export function mount(root, ctx) {
       dialogs
     });
   }
-  const worldPulse = createWorldPulse({
-    onClick: () => { openStoryBrain(); }
-  });
-
   function syncWorldAtmosphere() {
     const st = current;
     if (!st?.chat) {
@@ -126,8 +122,7 @@ export function mount(root, ctx) {
       return;
     }
     const ws = getWorldState(st.chat.id, st.info?.chain || []);
-    worldPulse.update(ws);
-    if (ws.enabled !== false && ws.scene?.mood) {
+    if (ws.enabled === true && ws.scene?.mood) {
       root.setAttribute("data-mood", ws.scene.mood);
     } else {
       root.removeAttribute?.("data-mood");
@@ -719,6 +714,7 @@ export function mount(root, ctx) {
         { value: "continue", label: "Continue reply", icon: "plus", disabled: busy || !state.info?.chain?.length },
         { value: "impersonate", label: "Impersonate me", icon: "person", disabled: busy },
         { value: "graph", label: "Branch graph", icon: "graph" },
+        { value: "brain", label: "Story Brain (optional)", icon: "palette" },
         { value: "rename", label: "Rename chat", icon: "edit" },
         { value: "pin", label: pinned ? "Unpin chat" : "Pin chat", icon: "pin" },
         { value: "export", label: "Export chat JSON", icon: "download" },
@@ -733,6 +729,7 @@ export function mount(root, ctx) {
     else if (choice === "continue") await handleContinue();
     else if (choice === "impersonate") await handleImpersonate();
     else if (choice === "graph") await openGraph();
+    else if (choice === "brain") await openStoryBrain();
     else if (choice === "rename") {
       const next = await dialogs.sheetPrompt({
         title: "Rename chat", label: "Title", value: state.chat.title || "", confirmLabel: "Save",
@@ -805,7 +802,6 @@ export function mount(root, ctx) {
         }
       }, icon("chevron-left")));
       actions.append(
-        worldPulse.el,
         meter.el,
         el("button", {
           class: "icon-btn glass",

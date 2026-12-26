@@ -38,8 +38,10 @@ ok("parseWorldDelta parses structured JSON", parsed.delta && parsed.delta.locati
 const bad = parseWorldDelta("Quiet street.<world>{broken json</world>");
 ok("corrupt <world> stripped safely", bad.cleanText === "Quiet street." && bad.delta === null);
 
-// 2. applyWorldDelta advances turn, knowledge boundaries, threads, clocks & pacing.
-let ws = createInitialWorldState({ location: "Tavern", mood: "quiet", cast: ["Mira", "Owen"] });
+// 2. Default state is OFF (opt-in) and applyWorldDelta advances when enabled.
+const defaultWs = createInitialWorldState();
+ok("Story Brain defaults to off (unobtrusive)", defaultWs.enabled === false && buildDirectorBlock(defaultWs) === "");
+let ws = createInitialWorldState({ enabled: true, location: "Tavern", mood: "quiet", cast: ["Mira", "Owen"] });
 ws.clocks.push({ id: "c1", label: "Ferry departs", current: 2, max: 4, onFull: "Last boat leaves" });
 ws = applyWorldDelta(ws, parsed.delta);
 ok("location & mood updated", ws.scene.location === "Old Pier" && ws.scene.mood === "rain");

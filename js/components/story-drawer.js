@@ -99,7 +99,7 @@ export function openStoryDrawer({
       const craft = analyzeCraft(history);
 
       // 1. Master toggle + Director cue chips
-      const enChk = el("input", { type: "checkbox", checked: state.enabled !== false, "aria-label": "Enable Story Brain" });
+      const enChk = el("input", { type: "checkbox", checked: state.enabled === true, "aria-label": "Enable Story Brain" });
       enChk.addEventListener("change", () => { state.enabled = !!enChk.checked; persist(); paint(); });
 
       const cueBtn = (id, label) => el("button", {
