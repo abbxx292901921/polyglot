@@ -61,7 +61,7 @@ export function createContextMeter({ onClick = null } = {}) {
   };
 }
 
-export async function showContextBreakdown(dialogs, usage) {
+export async function showContextBreakdown(dialogs, usage, { onInspect = null } = {}) {
   if (!usage) return;
   const rows = [
     ["System prompt", usage.system],
@@ -79,13 +79,14 @@ export async function showContextBreakdown(dialogs, usage) {
     `Total used: ~${usage.total.toLocaleString()} / ${usage.available.toLocaleString()} (${Math.round((usage.pct || 0) * 100)}%)`,
     `Output reserve: ${usage.maxTokens.toLocaleString()} · Window: ${usage.limit.toLocaleString()}`
   ];
-  await dialogs.sheetConfirm({
+  const openFull = await dialogs.sheetConfirm({
     title: "Context meter",
     message: usage.remaining > 0
       ? `About ${usage.remaining.toLocaleString()} tokens left before oldest messages trim.`
       : "Window is full — oldest non-system turns will trim automatically on send.",
     details,
-    confirmLabel: "Done",
+    confirmLabel: onInspect ? "Inspect prompt" : "Done",
     cancelLabel: "Close"
   });
+  if (openFull && onInspect) onInspect();
 }

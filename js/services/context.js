@@ -255,3 +255,68 @@ export function autoTitleFromText(text, max = 44) {
   if (!clean) return "";
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 }
+
+// Extract the leading system prompt text (plus any inline system blocks) for
+// pasting directly into Google AI Studio's "System Instructions" field.
+export function extractSystemInstructions(messages = []) {
+  const list = Array.isArray(messages) ? messages : [];
+  return list
+    .filter((m) => m && m.role === "system" && String(m.content || "").trim())
+    .map((m) => String(m.content).trim())
+    .join("\n\n");
+}
+
+// Build a Google AI Studio / Gemini generateContent-compatible JSON object.
+// Merges all system messages into systemInstruction, maps assistant -> model,
+// and never includes API keys or provider credentials.
+export function formatForAIStudio({ messages = [], preset = null } = {}) {
+  const list = Array.isArray(messages) ? messages : [];
+  const systemText = extractSystemInstructions(list);
+  const contents = [];
+  for (const m of list) {
+    if (!m || m.role === "system") continue;
+    const text = String(m.content || "");
+    if (!text.trim()) continue;
+    const role = m.role === "assistant" ? "model" : "user";
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) {
+      last.parts[0].text += `\n\n${text}`;
+    } else {
+      contents.push({ role, parts: [{ text }] });
+    }
+  }
+  const sam = { ...DEFAULT_SAMPLERS, ...(preset?.samplers || {}) };
+  const generationConfig = {
+    temperature: Number(sam.temperature ?? 0.9),
+    topP: Number(sam.top_p ?? 1.0),
+    maxOutputTokens: Math.max(1, Number(sam.max_tokens ?? 800))
+  };
+  if (Array.isArray(sam.stop) && sam.stop.length) {
+    generationConfig.stopSequences = sam.stop.filter((s) => String(s).length);
+  }
+  const out = {};
+  if (systemText) out.systemInstruction = { parts: [{ text: systemText }] };
+  out.contents = contents;
+  out.generationConfig = generationConfig;
+  return out;
+}
+
+// Readable Markdown / plain-text export suitable for pasting into any chat UI.
+export function formatAsPlainPrompt(messages = [], { characterName = "Assistant", userName = "User" } = {}) {
+  const list = Array.isArray(messages) ? messages : [];
+  const systemText = extractSystemInstructions(list);
+  const parts = [];
+  if (systemText) {
+    parts.push(`### System Instructions\n\n${systemText}`);
+  }
+  const turns = list.filter((m) => m && m.role !== "system" && String(m.content || "").trim());
+  if (turns.length) {
+    const lines = turns.map((m) => {
+      const label = m.role === "assistant" ? characterName : userName;
+      return `**${label}:**\n${String(m.content).trim()}`;
+    });
+    parts.push(`### Conversation\n\n${lines.join("\n\n---\n\n")}`);
+  }
+  return parts.join("\n\n====================\n\n");
+}
+

@@ -1,6 +1,7 @@
 // Single/multiple PNG & JSON character card import using js/png-parser.js.
 // Handles name conflicts (ask: overwrite / keep copy / skip), avatar resizing
-// (512px webp/jpeg), and auto-creating linked lorebooks when cards embed them.
+// (512px webp/jpeg), full V2/V3 metadata preservation, and auto-creating
+// linked lorebooks when cards embed them.
 
 import {
   parsePNGCard,
@@ -11,14 +12,43 @@ import {
 
 export const CARD_ACCEPT = "image/png,application/json,.png,.json";
 
-async function parseSingleFile(file) {
+function extractBookName(rawData, charName) {
+  const d = rawData && typeof rawData === "object" ? rawData : {};
+  const inner = d.data && typeof d.data === "object" ? d.data : d;
+  const book = inner.character_book || inner.char_book || d.character_book || d.char_book || null;
+  const name = typeof book?.name === "string" ? book.name.trim() : "";
+  return name || `${charName || "Character"} Lore`;
+}
+
+function normalizeBookEntries(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((e, i) => {
+    const rawKeys = Array.isArray(e?.keys)
+      ? e.keys
+      : (typeof e?.keys === "string" ? e.keys.split(",") : []);
+    const keys = rawKeys.map((k) => String(k ?? "").trim()).filter(Boolean);
+    const content = String(e?.content || "").trim();
+    return {
+      keys,
+      content,
+      enabled: e?.enabled !== false,
+      insertion_order: Number(e?.insertion_order ?? i) || i
+    };
+  }).filter((e) => e.content && e.keys.length);
+}
+
+export async function parseSingleCardFile(file) {
   const name = String(file?.name || "card");
   const isPng = file?.type === "image/png" || /\.png$/i.test(name);
-  let raw;
+  let rawData;
   let avatar = "";
+  let kind = "json";
+
   if (isPng) {
     const buf = await file.arrayBuffer();
-    raw = await parsePNGCard(buf);
+    const parsed = await parsePNGCard(buf);
+    rawData = parsed.data;
+    kind = parsed.kind || "chara";
     try {
       avatar = await fileToAvatarDataURL(file);
     } catch {
@@ -26,35 +56,28 @@ async function parseSingleFile(file) {
     }
   } else {
     const text = await file.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      throw new Error("File is not valid JSON.");
-    }
-    raw = parseCharacterJSON(json);
+    const parsed = parseCharacterJSON(text);
+    rawData = parsed.data;
+    kind = parsed.kind || "json";
   }
-  const normalized = normalizeCharacter(raw);
-  if (avatar && !normalized.avatar) normalized.avatar = avatar;
-  else if (avatar) normalized.avatar = avatar;
-  const book = raw?.data?.character_book || raw?.character_book || null;
-  const bookEntries = Array.isArray(book?.entries)
-    ? book.entries.map((e, i) => ({
-        keys: Array.isArray(e.keys) ? e.keys.filter(Boolean).map(String) : (Array.isArray(e.key) ? e.key.filter(Boolean).map(String) : []),
-        content: String(e.content || ""),
-        enabled: e.enabled !== false,
-        insertion_order: Number(e.insertion_order ?? e.order ?? i) || i
-      })).filter((e) => e.keys.length && e.content.trim())
-    : [];
+
+  const { character, loreEntries } = normalizeCharacter(rawData);
+  const fallbackName = name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Imported";
+  const finalName = character.name && character.name !== "Imported"
+    ? character.name
+    : (character.name || fallbackName);
+
   return {
     fileName: name,
+    kind,
     character: {
-      ...normalized,
-      name: String(normalized.name || name.replace(/\.[^.]+$/, "") || "Imported").trim().slice(0, 80),
+      ...character,
+      name: String(finalName || fallbackName).trim().slice(0, 80) || "Imported",
+      ...(avatar ? { avatar } : {}),
       favorite: 0
     },
-    bookName: book?.name || `${normalized.name || "Character"} Lore`,
-    bookEntries
+    bookName: extractBookName(rawData, finalName),
+    bookEntries: normalizeBookEntries(loreEntries)
   };
 }
 
@@ -69,7 +92,7 @@ export async function importCharacterFiles(files, { repo, dialogs }) {
 
   for (const file of list) {
     try {
-      const parsed = await parseSingleFile(file);
+      const parsed = await parseSingleCardFile(file);
       let record = parsed.character;
       const key = record.name.toLowerCase();
       const dup = byName.get(key);
@@ -88,7 +111,13 @@ export async function importCharacterFiles(files, { repo, dialogs }) {
           continue;
         }
         if (action === "replace") {
-          record = { ...dup, ...record, id: dup.id, favorite: dup.favorite ? 1 : 0 };
+          record = {
+            ...dup,
+            ...record,
+            id: dup.id,
+            avatar: record.avatar || dup.avatar || "",
+            favorite: dup.favorite ? 1 : 0
+          };
         } else {
           let suffix = 2;
           while (byName.has(`${record.name} (${suffix})`.toLowerCase())) suffix++;
@@ -107,7 +136,16 @@ export async function importCharacterFiles(files, { repo, dialogs }) {
         });
         loreCount = parsed.bookEntries.length;
       }
-      imported.push({ id: charId, name: record.name, loreCount, fileName: parsed.fileName });
+      imported.push({
+        id: charId,
+        name: record.name,
+        loreCount,
+        fileName: parsed.fileName,
+        kind: parsed.kind,
+        hasDesc: !!record.description?.trim(),
+        hasFirstMes: !!record.first_mes?.trim(),
+        altCount: Array.isArray(record.alternate_greetings) ? record.alternate_greetings.length : 0
+      });
     } catch (e) {
       errors.push(`${file?.name || "file"}: ${e?.message || "Import failed"}`);
     }

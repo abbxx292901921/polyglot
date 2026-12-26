@@ -8,7 +8,7 @@
      stages.js, supervisor.js or game-frame.js (they are cut from v2).
    Keep CACHE in sync with v2/js/version.js (checked by tools/v2-guards.test.mjs). */
 
-const CACHE = "polyglot-v2.0.0";
+const CACHE = "polyglot-v2.0.1";
 const SCOPE = self.registration.scope;
 const V2_PATH = new URL("./", SCOPE).pathname;
 
@@ -50,6 +50,7 @@ const ASSETS = [
   "./js/components/keyed.js",
   "./js/components/theme-picker.js",
   "./js/components/context-meter.js",
+  "./js/components/context-visualizer.js",
   "./js/components/graph-sheet.js",
   "./js/components/persona-sheet.js",
   "./js/components/card-editor.js",

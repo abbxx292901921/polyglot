@@ -607,3 +607,23 @@ Deployed as static files to GitHub Pages. No build step, no bundler.
     self-unregistering cache-cleanup worker for old `/v2/` installs.
   - Bumped `js/version.js`, `js/config.js`, and `sw.js` to `v2.0.0` /
     `polyglot-v2.0.0`. Updated `tools/` tests to point at root paths.
+- v2.0.1 — Character card import fix, Context Visualizer & AI Studio UI pack:
+  - **Fixed `js/services/card-import.js`:** properly unwraps `{ data, kind }`
+    from `parsePNGCard`, passes raw JSON string (not parsed object) to
+    `parseCharacterJSON`, destructures `{ character, loreEntries }` from
+    `normalizeCharacter` (preserving description, personality, scenario,
+    first_mes, mes_example, alternate_greetings, system_prompt, creator_notes,
+    tags, character_version, and embedded `character_book` lore entries).
+    Added `tools/card-import.test.mjs` regression suite.
+  - **Context Visualizer (`js/components/context-visualizer.js`):** inspect
+    the exact post-budget, post-regex, post-`buildPayload` messages sent to
+    the AI, Story Brain block, lore hits, dropped turns, and notes. Export
+    one-tap System Instructions, Readable Full Prompt, Google AI Studio JSON
+    (`systemInstruction` + `contents` + `generationConfig`), or OpenAI Wire
+    JSON. Wired from `⋯` Chat Actions and Context Meter ring.
+  - **Extra (`extras/aistudio-polyglot/`):** standalone MV3 extension,
+    Stylus UserStyle, and iPhone Safari-compatible CSS skin applying
+    Polyglot's Obsidian Starlight UI (stars, nebula, Zen mode, amber dialogue
+    & lavender action highlights) over Google AI Studio.
+  - Bumped `js/version.js`, `js/config.js`, and `sw.js` to `v2.0.1` /
+    `polyglot-v2.0.1` (precaches `context-visualizer.js`).

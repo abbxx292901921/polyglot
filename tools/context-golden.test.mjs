@@ -6,7 +6,10 @@ import {
   estimateUsage,
   autoTitleFromText,
   isDefaultChatTitle,
-  collectLoreEntries
+  collectLoreEntries,
+  extractSystemInstructions,
+  formatForAIStudio,
+  formatAsPlainPrompt
 } from "../js/services/context.js";
 
 let pass = 0;
@@ -88,6 +91,17 @@ ok("isDefaultChatTitle detects generated titles", isDefaultChatTitle("Chat 12/19
 ok("isDefaultChatTitle preserves custom titles", isDefaultChatTitle("Harbor mystery") === false);
 ok("autoTitleFromText cleans markdown", autoTitleFromText("*Waves*   to **Mira**") === "Waves to Mira");
 ok("autoTitleFromText truncates cleanly", autoTitleFromText("a".repeat(80), 44).length === 44);
+
+// AI Studio & plain-prompt exporters.
+const sysOnly = extractSystemInstructions(ctx.messages);
+ok("extractSystemInstructions merges system blocks", sysOnly.includes("Roleplay as Mira") && sysOnly.includes("Stay grounded."));
+const aiStudio = formatForAIStudio({ messages: ctx.messages, preset });
+ok("formatForAIStudio sets systemInstruction", !!aiStudio.systemInstruction?.parts?.[0]?.text);
+ok("formatForAIStudio maps assistant -> model", aiStudio.contents.some((c) => c.role === "model"));
+ok("formatForAIStudio merges consecutive same-role turns cleanly", aiStudio.contents.every((c, i) => i === 0 || c.role !== aiStudio.contents[i - 1].role));
+ok("formatForAIStudio includes generationConfig", aiStudio.generationConfig.maxOutputTokens === 512);
+const plain = formatAsPlainPrompt(ctx.messages, { characterName: "Mira", userName: "Owen" });
+ok("formatAsPlainPrompt includes system & named turns", plain.includes("### System Instructions") && plain.includes("**Mira:**") && plain.includes("**Owen:**"));
 
 console.log(`context-golden: ${pass} passed, ${fail} failed`);
 if (fail > 0) process.exitCode = 1;

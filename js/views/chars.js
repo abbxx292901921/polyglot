@@ -134,7 +134,14 @@ export function mount(root, ctx) {
       const report = await importCharacterFiles(files, { repo, dialogs });
       if (!alive) return;
       const details = [
-        ...report.imported.map((r) => `Imported: ${r.name}${r.loreCount ? ` (+${r.loreCount} lore)` : ""}`),
+        ...report.imported.map((r) => {
+          const bits = [];
+          if (r.hasDesc) bits.push("desc");
+          if (r.hasFirstMes) bits.push("greeting");
+          if (r.altCount) bits.push(`${r.altCount} alt`);
+          if (r.loreCount) bits.push(`+${r.loreCount} lore`);
+          return `Imported: ${r.name}${bits.length ? ` (${bits.join(", ")})` : ""}`;
+        }),
         ...report.skipped.map((s) => `Skipped: ${s}`),
         ...report.errors.map((e) => `Error: ${e}`)
       ];

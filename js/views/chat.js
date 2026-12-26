@@ -14,6 +14,7 @@ import { avatarNode, safeAvatarSrc } from "../components/avatar.js";
 import { messageRow, createThoughtChip, variantPager, setBubbleHtml, renderMessageHtml } from "../components/message.js";
 import { emptyState, hintRow } from "../components/empty-state.js";
 import { createContextMeter, showContextBreakdown } from "../components/context-meter.js";
+import { openContextVisualizer } from "../components/context-visualizer.js";
 import { openGraphSheet } from "../components/graph-sheet.js";
 import { openPersonaSheet } from "../components/persona-sheet.js";
 import { createWorldPulse, openStoryDrawer } from "../components/story-drawer.js";
@@ -91,8 +92,29 @@ export function mount(root, ctx) {
 
   // Context usage meter ring mounted into header actions when a chat is open.
   const meter = createContextMeter({
-    onClick: (usage) => { showContextBreakdown(dialogs, usage); }
+    onClick: (usage) => {
+      showContextBreakdown(dialogs, usage, { onInspect: () => openContextInspector() });
+    }
   });
+
+  async function openContextInspector() {
+    const st = current;
+    if (!st?.chat) return;
+    const sel = store.get().selection;
+    const provider = st.tables?.providers?.find((p) => p.id === sel.providerId) || st.tables?.providers?.[0] || null;
+    await openContextVisualizer({
+      chat: st.chat,
+      character: st.character,
+      persona: st.persona,
+      preset: st.preset,
+      provider,
+      lorebooks: st.tables?.lorebooks || [],
+      regexRules: st.rules || [],
+      history: st.info?.chain || [],
+      draftText: composer.getValue(),
+      dialogs
+    });
+  }
   const worldPulse = createWorldPulse({
     onClick: () => { openStoryBrain(); }
   });
@@ -693,6 +715,7 @@ export function mount(root, ctx) {
       title: state.chat.title || "Conversation",
       message: state.character ? `With ${state.character.name}` : "Character unavailable",
       actions: [
+        { value: "context", label: "Inspect prompt & export", icon: "eye" },
         { value: "continue", label: "Continue reply", icon: "plus", disabled: busy || !state.info?.chain?.length },
         { value: "impersonate", label: "Impersonate me", icon: "person", disabled: busy },
         { value: "graph", label: "Branch graph", icon: "graph" },
@@ -706,7 +729,8 @@ export function mount(root, ctx) {
       ]
     });
     if (!choice || !alive) return;
-    if (choice === "continue") await handleContinue();
+    if (choice === "context") await openContextInspector();
+    else if (choice === "continue") await handleContinue();
     else if (choice === "impersonate") await handleImpersonate();
     else if (choice === "graph") await openGraph();
     else if (choice === "rename") {

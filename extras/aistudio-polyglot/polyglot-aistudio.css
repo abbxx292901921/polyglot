@@ -1,0 +1,363 @@
+/* Polyglot "Obsidian Starlight" custom UI overlay for Google AI Studio.
+   Zero external requests, zero fonts fetched, reversible with a single toggle.
+   Targets semantic AI Studio / Angular Material structures defensively so minor
+   upstream class renames still inherit the obsidian glass atmosphere cleanly. */
+
+:root {
+  --pg-bg: #05060c;
+  --pg-bg2: #0a0d1a;
+  --pg-panel: #111526;
+  --pg-ink: #f1f3fb;
+  --pg-muted: #9da6c4;
+  --pg-line: #252c49;
+  --pg-accent: #a78bfa;
+  --pg-accent-2: #f59e0b;
+  --pg-dialogue: #ffbe64;
+  --pg-action: #a9b5d6;
+  --pg-user-bg: rgba(45, 36, 86, 0.56);
+  --pg-ai-bg: rgba(16, 20, 36, 0.72);
+  --pg-glass: rgba(15, 18, 34, 0.72);
+  --pg-radius: 20px;
+}
+
+html[data-pg-theme="ember"] {
+  --pg-bg: #090507;
+  --pg-bg2: #140a0e;
+  --pg-panel: #1d1117;
+  --pg-line: #3b222c;
+  --pg-accent: #fb7185;
+  --pg-accent-2: #fbbf24;
+  --pg-dialogue: #fcd34d;
+  --pg-user-bg: rgba(74, 24, 38, 0.54);
+  --pg-ai-bg: rgba(24, 14, 19, 0.74);
+  --pg-glass: rgba(24, 13, 18, 0.74);
+}
+
+html[data-pg-theme="biolume"] {
+  --pg-bg: #040808;
+  --pg-bg2: #081211;
+  --pg-panel: #0e1d1c;
+  --pg-line: #1f3d39;
+  --pg-accent: #34d399;
+  --pg-accent-2: #f59e0b;
+  --pg-dialogue: #fbbf24;
+  --pg-user-bg: rgba(15, 56, 48, 0.54);
+  --pg-ai-bg: rgba(11, 24, 23, 0.74);
+  --pg-glass: rgba(10, 22, 21, 0.74);
+}
+
+/* ---------- Obsidian canvas, nebula glow & twinkling CSS stars ---------- */
+
+html,
+body,
+ms-app,
+.mat-app-background,
+.layout-wrapper {
+  background-color: var(--pg-bg) !important;
+  color: var(--pg-ink) !important;
+  color-scheme: dark !important;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::before {
+  background:
+    radial-gradient(64% 48% at 14% 8%, color-mix(in srgb, var(--pg-accent) 18%, transparent), transparent 68%),
+    radial-gradient(56% 44% at 88% 16%, color-mix(in srgb, var(--pg-accent-2) 13%, transparent), transparent 70%),
+    radial-gradient(72% 40% at 50% 100%, color-mix(in srgb, var(--pg-accent) 12%, transparent), transparent 74%);
+  opacity: 0.92;
+}
+
+body::after {
+  background-image:
+    radial-gradient(1.4px 1.4px at 9% 12%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 21% 34%, rgba(205, 224, 255, 0.72) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 36% 10%, rgba(255, 232, 198, 0.82) 50%, transparent 100%),
+    radial-gradient(1px 1px at 51% 28%, rgba(255, 255, 255, 0.62) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 66% 14%, rgba(206, 192, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 80% 25%, rgba(255, 255, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 92% 11%, rgba(255, 224, 180, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 15% 65%, rgba(255, 255, 255, 0.56) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 31% 78%, rgba(190, 225, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 46% 59%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 62% 83%, rgba(255, 228, 200, 0.68) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 76% 68%, rgba(255, 255, 255, 0.62) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 89% 53%, rgba(210, 196, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 5% 88%, rgba(190, 240, 230, 0.62) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 70% 41%, rgba(255, 205, 220, 0.64) 50%, transparent 100%),
+    radial-gradient(2px 2px at 83% 79%, rgba(255, 255, 255, 0.74) 45%, transparent 100%);
+  opacity: 0.68;
+  animation: pg-star-twinkle 7.5s ease-in-out infinite alternate;
+}
+
+html.pg-no-stars body::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none !important; }
+}
+
+@keyframes pg-star-twinkle {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.55; }
+}
+
+/* Keep AI Studio workspace transparent over the starfield */
+ms-app > *,
+ms-prompt-renderer,
+ms-chat-session,
+ms-autoscroll-container,
+main,
+.prompt-container,
+.chat-view-container {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+}
+
+/* ---------- Glass header, sidebars & Zen mode ---------- */
+
+ms-toolbar,
+header,
+.toolbar-container {
+  background: var(--pg-glass) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) !important;
+  backdrop-filter: blur(20px) saturate(1.5) !important;
+  border-bottom: 1px solid var(--pg-line) !important;
+}
+
+ms-navbar-v3,
+ms-right-side-panel,
+.run-settings-panel,
+aside {
+  background: rgba(9, 11, 22, 0.76) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
+  backdrop-filter: blur(18px) saturate(1.4) !important;
+  border-color: var(--pg-line) !important;
+}
+
+html.pg-zen ms-navbar-v3,
+html.pg-zen ms-right-side-panel,
+html.pg-zen .left-nav,
+html.pg-zen .right-panel {
+  display: none !important;
+}
+
+/* ---------- Polyglot-style centered chat bubbles ---------- */
+
+ms-chat-turn {
+  max-width: 820px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100% !important;
+}
+
+ms-chat-turn .chat-turn-container,
+ms-chat-turn .turn-content {
+  border-radius: var(--pg-radius) !important;
+  border: 1px solid color-mix(in srgb, var(--pg-ink) 8%, var(--pg-line)) !important;
+  background: var(--pg-ai-bg) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+  padding: 14px 18px !important;
+  margin: 8px 12px !important;
+  line-height: 1.62 !important;
+  font-size: 15.5px !important;
+  color: var(--pg-ink) !important;
+}
+
+ms-chat-turn .chat-turn-container.user,
+ms-chat-turn[data-turn-role="User"] .chat-turn-container,
+ms-chat-turn .user-prompt-container {
+  background: var(--pg-user-bg) !important;
+  border-color: color-mix(in srgb, var(--pg-accent) 34%, var(--pg-line)) !important;
+}
+
+/* Collapse bulky thought panels cleanly like Polyglot's thought chip */
+ms-thought-chunk,
+.thought-panel {
+  border-radius: 14px !important;
+  background: rgba(103, 232, 249, 0.06) !important;
+  border: 1px solid rgba(103, 232, 249, 0.24) !important;
+}
+
+/* ---------- Dialogue & Action highlights (applied safely by JS) ---------- */
+
+.pg-dialogue {
+  color: var(--pg-dialogue) !important;
+  font-style: normal;
+}
+
+.pg-action {
+  color: var(--pg-action) !important;
+  font-style: italic !important;
+  opacity: 0.9;
+}
+
+/* ---------- Floating glass prompt composer ---------- */
+
+ms-prompt-input-wrapper,
+.prompt-input-wrapper,
+.prompt-box-container {
+  background: var(--pg-glass) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
+  backdrop-filter: blur(24px) saturate(1.6) !important;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 30%, var(--pg-line)) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  max-width: 820px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+textarea,
+input[type="text"],
+.system-instructions-textarea {
+  color: var(--pg-ink) !important;
+  caret-color: var(--pg-accent) !important;
+}
+
+/* Luminous violet → amber gradient on Run button */
+button.run-button,
+button[type="submit"][aria-label*="Run" i] {
+  background: linear-gradient(135deg, var(--pg-accent), color-mix(in srgb, var(--pg-accent-2) 55%, var(--pg-accent))) !important;
+  color: #070810 !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--pg-accent) 42%, transparent) !important;
+}
+
+/* ---------- Clean scrollbars ---------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--pg-muted) 36%, transparent) transparent;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--pg-muted) 32%, transparent);
+  border-radius: 999px;
+}
+
+/* ---------- Floating Polyglot control pill ---------- */
+
+#pg-ais-widget {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2147483600;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#pg-ais-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 40%, var(--pg-line));
+  background: var(--pg-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  color: var(--pg-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+#pg-ais-pill .pg-spark {
+  color: var(--pg-accent);
+  font-size: 13px;
+}
+
+#pg-ais-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 210px;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px solid var(--pg-line);
+  background: rgba(10, 12, 24, 0.92);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  color: var(--pg-ink);
+}
+
+#pg-ais-menu[hidden] {
+  display: none !important;
+}
+
+.pg-menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--pg-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--pg-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pg-menu-btn.is-on {
+  border-color: color-mix(in srgb, var(--pg-accent) 55%, var(--pg-line));
+  background: color-mix(in srgb, var(--pg-accent) 18%, transparent);
+}
+
+.pg-menu-themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.pg-theme-dot {
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--pg-line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--pg-ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-theme-dot.is-on {
+  border-color: var(--pg-accent);
+  background: color-mix(in srgb, var(--pg-accent) 24%, transparent);
+}
+
+@media (max-width: 640px) {
+  #pg-ais-widget {
+    left: 10px;
+    bottom: 72px;
+  }
+  ms-chat-turn .chat-turn-container,
+  ms-chat-turn .turn-content {
+    margin: 6px 6px !important;
+    padding: 12px 14px !important;
+    border-radius: 18px !important;
+  }
+}
